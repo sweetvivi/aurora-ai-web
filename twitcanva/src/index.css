@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * 原生播放器全屏：别把卡片上的 `object-cover` 带进全屏
+ * ==================================================
+ * 画布视频节点的 <video> 用 `object-cover` 铺满卡片（竖屏视频要填满 9:16 的框，
+ * 不能留黑边）。但这个类是挂在元素本身上的，点播放器右下角那个 ⛶ 进全屏后**依然生效**：
+ * 浏览器把元素拉成整块屏幕的尺寸，object-cover 就按「屏幕框」去裁切，
+ * 竖屏视频在横屏显示器上会被放大到只剩中间一条（实测约 2 倍放大、上下大量丢失），
+ * 看起来就是「全屏后不适配视频比例」。
+ *
+ * 全屏时改回 contain（浏览器默认的完整适配），配合黑底让画面整体装进屏幕、两侧留边。
+ * 用伪类而不是给元素加 class：全屏状态由浏览器接管，只有伪类能稳定命中。
+ * 两条规则**分开写、不合并成一条选择器列表**——只要列表里有一个不受支持的伪类
+ * （比如 Firefox 不认 `:-webkit-full-screen`），整条规则就会被判无效、contain 一起失效。
+ * 写两遍换来的是「哪个引擎认得哪条就用哪条」。
+ */
+video:fullscreen {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #000;
+}
+
+video:-webkit-full-screen {
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  background: #000;
+}
+
+/*
+ * 视频时长滑块（NodeControls 的「时长」面板）
+ * ==========================================
+ * 用原生 <input type="range"> 是为了白拿键盘操作（左右键 / Home / End）和无障碍语义；
+ * 但原生轨道在深色面板上会按「浅色 UI」画成一条近白色的条，比面板还亮，很扎眼。
+ * 所以这里只重画外观：轨道颜色由内联 background（渐变，能看出已选进度）给，
+ * thumb 用 CSS 变量取当前主题的强调色，边框取面板底色，做出「嵌在面板里」的缺口感。
+ */
+.duration-range {
+  -webkit-appearance: none;
+  appearance: none;
+  /* input 默认 inline-block，容器会多出几像素基线间隙，气泡定位就跟着偏 */
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease;
+}
+
+.duration-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.duration-range:focus-visible {
+  box-shadow: 0 0 0 3px rgb(34 211 238 / 0.28);
+}
+
+/*
+ * 拖动中：轨道外扩一圈柔光、thumb 放大。
+ * 用 class 而不是 :active —— 键盘左右键调时长时不会有 active 态，
+ * 但「正在调」的反馈应该一样有。
+ */
+.duration-range.is-dragging {
+  box-shadow: 0 0 0 3px var(--duration-glow, rgb(34 211 238 / 0.22));
+}
+
+.duration-range.is-dragging::-webkit-slider-thumb {
+  transform: scale(1.28);
+}
+
+.duration-range.is-dragging::-moz-range-thumb {
+  transform: scale(1.28);
+}
+
+/*
+ * 气泡里的秒数换值时弹一下。
+ * 项目没装 tailwindcss-animate，`animate-in zoom-in-90` 这类类名不会生成任何样式，
+ * 所以动效就在这里手写：幅度很小、180ms 收尾，滑动时是"跳一下"的手感而不是闪烁。
+ */
+@keyframes duration-bubble-pop {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.7;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.duration-bubble-pop {
+  animation: duration-bubble-pop 180ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  will-change: transform;
+}
+
+.duration-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--duration-accent, #22d3ee);
+  border: 2px solid var(--duration-ring, #252525);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transition: transform 0.12s ease;
+}
+
+.duration-range:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+.duration-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--duration-accent, #22d3ee);
+  border: 2px solid var(--duration-ring, #252525);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+}
+
+.duration-range::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: transparent;
+}

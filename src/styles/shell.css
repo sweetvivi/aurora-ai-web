@@ -1,0 +1,270 @@
+/*
+ * 全站壳层样式（侧栏布局变量、对话壳 .shell、工具页移动顶栏）
+ * 从 views/chat/new-chat.css 抽离，供 ToolsShell 与模型对话页共用。
+ * 对话页主题变量仍在 new-chat.css 的 .chat-theme 内。
+ */
+
+:root {
+  --sider-w: 248px;
+  --sider-bg: #131825;
+  --sider-text: rgba(255, 255, 255, 0.92);
+  --sider-muted: rgba(255, 255, 255, 0.45);
+  --sider-active: #3b9eff;
+  --nav-h: 56px;
+  --promo-h: 48px;
+  /* 与对话页同一套字体；PPT / 论文等栏目页的样式表按 var(--font) 取 */
+  --font: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+}
+
+/*
+ * 基础 reset
+ * ==========
+ * 这段原在 views/chat/new-chat.css 里，栏目页是靠 ToolsShell 引入聊天样式表才间接拿到的。
+ * 490f130 把 ToolsShell 的 `new-chat.css` 换成本文件后，直接把栏目路由（AI 绘画 / 图片生成 /
+ * 智能修图 / 电商工具 / AI 教育 / 论文 / PPT …）刷新一次就会丢掉它，表现为：
+ *   - button 退回 UA 样式：灰底 + 2px outset 边框 + Arial，右上角「未登录」最明显；
+ *   - box-sizing 退回 content-box：样式表里 width:100% + padding 的卡片、输入框撑出父级；
+ *   - ul 出现圆点、img 变成 inline 留下基线缝隙。
+ * 从对话页直接点进栏目页不刷新时，聊天样式表还挂在 head 里，所以看不出问题——这也是
+ * 「只有刷新后样式坏掉」的原因。壳层共用样式统一放这里，对话页与栏目页同时引入。
+ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul {
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+.shell {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+/* 工具壳 / 对话页共用的窄屏顶栏；对话页内 .chat-theme 会覆盖颜色变量 */
+.mobile-bar {
+  display: none;
+  height: var(--nav-h);
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  background: #fff;
+  flex-shrink: 0;
+  color: #1f2329;
+}
+
+.mobile-bar .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.mobile-bar .brand img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #fff;
+}
+
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  color: #5c6370;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  position: relative;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: rgba(0, 0, 0, 0.045);
+  color: #1f2329;
+}
+
+.icon-btn .dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff4d4f;
+  border: 1px solid #fff;
+}
+
+@media (max-width: 900px) {
+  .mobile-bar {
+    display: flex;
+  }
+}
+
+/*
+ * 顶栏右侧账号簇
+ * ==============
+ * AppTopBar / AccountHoverCard 是对话页与栏目页共用的，这套类名一直定义在
+ * new-chat.css 里。同样因为 490f130 的替换，栏目页刷新后只剩 UA 按钮样式
+ * （「未登录」变成灰底描边方框、头像与用户名不再横排）。放在壳层里两边都用。
+ */
+.user-cluster {
+  display: flex;
+  align-items: center;
+  margin-left: 2px;
+  position: relative;
+  z-index: 30;
+}
+
+.user-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+}
+
+.user-entry:hover {
+  background: var(--hover, #f1f5f9);
+}
+
+.user-entry .av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #69b1ff, var(--blue, #2563eb));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-entry .uname {
+  font-size: 13px;
+  color: var(--ink-2, #475569);
+}
+
+/* 挂在游客头像正下方，不撑高顶栏 */
+.history-entry {
+  position: absolute;
+  top: calc(100% + 22px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  color: var(--ink-2, #475569);
+  line-height: 1;
+  background: var(--history-entry-bg, #f0fdfa);
+  border: none;
+  box-shadow: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.app-topbar--page .history-entry {
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #dbe3eb;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+.app-topbar--page .history-entry:hover,
+.app-topbar--page .history-entry.active {
+  background: #ecfdf5;
+  border-color: #a7dccc;
+  color: #0f766e;
+}
+
+.app-topbar--page .history-entry i {
+  color: #0f766e;
+}
+
+.app-topbar--page-dark .history-entry {
+  color: #cbd5e1;
+  background: rgb(255 255 255 / 0.06);
+  border-color: rgb(148 163 184 / 0.24);
+  box-shadow: none;
+}
+
+.app-topbar--page-dark .history-entry i {
+  color: #5eead4;
+}
+
+.app-topbar--page-dark .history-entry:hover,
+.app-topbar--page-dark .history-entry.active {
+  color: #ccfbf1;
+  background: rgb(45 212 191 / 0.14);
+  border-color: rgb(94 234 212 / 0.42);
+}
+
+.app-topbar--page .history-entry:focus-visible {
+  outline: 2px solid #14b8a6;
+  outline-offset: 2px;
+}
+
+.history-entry i {
+  font-size: 14px;
+}
+
+.history-entry:hover,
+.history-entry.active {
+  background: rgb(59 130 246 / 0.5);
+  color: #fff;
+}
+
+.history-entry.active {
+  font-weight: 600;
+}
+
+.vip-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffe58f, #ffd666);
+  color: #873800;
+  font-size: 12px;
+  font-weight: 600;
+}
+

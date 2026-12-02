@@ -1,0 +1,187 @@
+/**
+ * 全站动效基座
+ * ============
+ *
+ * 只解决两件事：
+ *   1. 把时长 / 缓动 / 位移量收成变量 —— 现在各页面 0.15 / 0.16 / 0.2 / 0.3 混用，
+ *      同一个「卡片上浮」在不同页面快慢不一，看起来像两个产品；
+ *   2. 提供几个 opt-in 的通用类，让页面用一行 class 拿到统一节奏。
+ *
+ * 三条硬约束（改这个文件前请先确认）：
+ *   - **不给任何现有标签设默认动画**。全部是 `.anim-*` 主动挂载，没挂的页面零影响，
+ *     所以接这个文件不会动到其它同事负责的模块；
+ *   - 位移一律 ≤ 8px、只在 `transform` / `opacity` / `filter` 上做，不触发重排；
+ *   - `prefers-reduced-motion` 必须整体降级到「无动画但终态正确」，不能靠关掉动画
+ *     把元素留在 `opacity: 0`。
+ *
+ * 参考实现（四个图像模块的落地写法）见各页 CSS 里对 `--motion-*` 的引用。
+ */
+
+:root {
+  /* 四档时长：同一个语义全站只用一个值 */
+  --motion-d-fast: 140ms; /* 颜色 / 描边 / 透明度 */
+  --motion-d-base: 220ms; /* hover 位移、状态切换 */
+  --motion-d-slow: 420ms; /* 区块入场、出图揭示 */
+  --motion-d-spring: 320ms; /* 选中、弹入 */
+
+  /* 两条曲线：out 用于绝大多数位移，spring 只用于「选中/弹入」 */
+  --motion-ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* 位移量与阶梯间隔 */
+  --motion-rise: 8px;
+  --motion-stagger-step: 40ms;
+
+  /* 统一的悬浮阴影（浅色工具页），供 .anim-lift 使用 */
+  --motion-shadow-hover: 0 14px 30px rgba(15, 23, 42, 0.1);
+}
+
+/* ============================== keyframes ============================== */
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/**
+ * 出图揭示：先糊后清。
+ * 生成类页面最难看的一帧是「骨架突然换成一张图」，加这一层之后视线有落点。
+ * scale 从 1.06 收回，避免和卡片本身的 hover 缩放叠加出「弹一下」。
+ */
+@keyframes motion-reveal {
+  from {
+    opacity: 0.35;
+    filter: blur(14px) saturate(0.85);
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+@keyframes motion-unblur {
+  from {
+    filter: blur(14px) saturate(0.85);
+    transform: scale(1.06);
+  }
+  to {
+    filter: none;
+    transform: scale(1);
+  }
+}
+
+/* ============================== opt-in 类 ============================== */
+
+/** 单块入场：页面根容器、工具栏、结果区 */.anim-rise {
+  animation: motion-rise var(--motion-d-slow) var(--motion-ease-out) both;
+}
+
+.anim-fade {
+  animation: motion-fade var(--motion-d-slow) var(--motion-ease-out) both;
+}
+
+/** 出图揭示：挂在 <img> 上，图片一挂载就开始播 */
+.anim-reveal {
+  animation: motion-reveal 520ms var(--motion-ease-out) both;
+}
+
+/**
+ * 只去模糊、不改透明度的揭示。
+ *
+ * 用在「外面已经有一层入场动画」的容器上：两者叠加时再压 opacity，
+ * 深色预览区会闪一下白底。这里只留 blur + scale，观感更稳。
+ */
+.anim-unblur {
+  animation: motion-unblur 520ms var(--motion-ease-out) both;
+}
+
+/**
+ * 列表阶梯入场。
+ *
+ * 用 nth-child 而不是让模板写 `--motion-i`，是为了让老页面只加一个 class 就能用。
+ * nth-child 这里**只赋值给 `--motion-i`、不直接写 animation-delay**：
+ * 直接写延迟的话特异性比 `> *` 高，模板里的 `style="--motion-i: 3"` 就永远盖不住了；
+ * 只赋变量则内联样式天然优先，两套写法能共存。
+ *
+ * 第 9 个之后封顶在 320ms —— 分页一次加载几十张时，
+ * 否则最后一张要等两秒才出现，反而像卡住了。
+ */
+.anim-stagger > * {
+  animation: motion-rise var(--motion-d-slow) var(--motion-ease-out) both;
+  animation-delay: calc(var(--motion-i, 0) * var(--motion-stagger-step));
+}
+
+.anim-stagger > :nth-child(2) {
+  --motion-i: 1;
+}
+.anim-stagger > :nth-child(3) {
+  --motion-i: 2;
+}
+.anim-stagger > :nth-child(4) {
+  --motion-i: 3;
+}
+.anim-stagger > :nth-child(5) {
+  --motion-i: 4;
+}
+.anim-stagger > :nth-child(6) {
+  --motion-i: 5;
+}
+.anim-stagger > :nth-child(7) {
+  --motion-i: 6;
+}
+.anim-stagger > :nth-child(8) {
+  --motion-i: 7;
+}
+.anim-stagger > :nth-child(n + 9) {
+  --motion-i: 8;
+}
+
+/** 悬浮抬升：卡片可点、有操作条时用 */
+.anim-lift {
+  transition:
+    transform var(--motion-d-base) var(--motion-ease-out),
+    box-shadow var(--motion-d-base) var(--motion-ease-out);
+}
+
+.anim-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--motion-shadow-hover);
+}
+
+/* ============================== 降级 ============================== */
+
+/*
+ * 注意这里用的是 `animation: none` 而不是改 duration：
+ * 动画被取消后元素直接落回静态样式（opacity 1），终态是正确的。
+ */
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade,
+  .anim-reveal,
+  .anim-unblur,
+  .anim-stagger > * {
+    animation: none;
+  }
+
+  .anim-lift:hover {
+    transform: none;
+    box-shadow: none;
+  }
+}

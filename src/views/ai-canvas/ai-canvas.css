@@ -1,0 +1,1395 @@
+/*
+ * AI 画布（`/canvas`）页面样式
+ * ============================
+ *
+ * 页面渲染在 `ToolsShell` 的 `.tools-main` 里（`position: relative`），
+ * 所以根节点用 `position: absolute; inset: 0` 铺满栏目区，自己维护滚动与缩放。
+ *
+ * 主题：默认深色（与参考站画布一致），`.is-light` 切到浅色。
+ * 节点卡片（`components/CanvasNodeCard.vue`）只引用 `--canvas-*` 变量，
+ * 换肤时不需要改组件。
+ */
+
+:where(.ai-canvas-page, .ai-canvas-page *) {
+  box-sizing: border-box;
+}
+
+.ai-canvas-page {
+  --canvas-page-bg: #0d0f12;
+  --canvas-dot: rgba(255, 255, 255, 0.13);
+  --canvas-panel-bg: rgba(21, 24, 30, 0.94);
+  --canvas-panel-border: rgba(148, 163, 184, 0.16);
+  --canvas-panel-shadow: 0 26px 60px -32px rgba(0, 0, 0, 0.95);
+  --canvas-node-bg: #191d24;
+  --canvas-node-border: rgba(148, 163, 184, 0.22);
+  --canvas-line: rgba(148, 163, 184, 0.18);
+  --canvas-chip-bg: rgba(148, 163, 184, 0.13);
+  --canvas-chip-hover: rgba(148, 163, 184, 0.24);
+  --canvas-muted: #94a3b8;
+  --canvas-input-bg: rgba(12, 14, 18, 0.65);
+  --canvas-text: #e5e7eb;
+  --canvas-anchor-border: rgba(148, 163, 184, 0.55);
+  --canvas-accent: #22d3ee;
+  --canvas-accent-soft: rgba(34, 211, 238, 0.16);
+  --canvas-danger: #f87171;
+  --canvas-link: #3b4250;
+  /* 右键切割刀光：白色刃口 + 白色外发光（深色画布） */
+  --canvas-blade: #ffffff;
+  --canvas-blade-glow: rgb(255 255 255 / 0.88);
+  --canvas-blade-glow-soft: rgb(255 255 255 / 0.45);
+  /* 刀光正下方、松手就会被断开的连线高亮 */
+  --canvas-cut: #fca5a5;
+  --canvas-cut-glow: rgb(248 113 113 / 0.8);
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--canvas-page-bg);
+  color: var(--canvas-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+.ai-canvas-page.is-light {
+  --canvas-page-bg: #f4f6fa;
+  --canvas-dot: rgba(15, 23, 42, 0.12);
+  --canvas-panel-bg: rgba(255, 255, 255, 0.96);
+  --canvas-panel-border: rgba(15, 23, 42, 0.12);
+  --canvas-panel-shadow: 0 24px 48px -28px rgba(15, 23, 42, 0.35);
+  --canvas-node-bg: #ffffff;
+  --canvas-node-border: rgba(15, 23, 42, 0.12);
+  --canvas-line: rgba(15, 23, 42, 0.1);
+  --canvas-chip-bg: rgba(15, 23, 42, 0.06);
+  --canvas-chip-hover: rgba(15, 23, 42, 0.12);
+  --canvas-muted: #64748b;
+  --canvas-input-bg: rgba(148, 163, 184, 0.12);
+  --canvas-text: #1e293b;
+  --canvas-anchor-border: rgba(15, 23, 42, 0.28);
+  --canvas-accent: #0891b2;
+  --canvas-accent-soft: rgba(8, 145, 178, 0.12);
+  --canvas-link: #c3ccda;
+  /* 浅色画布上白色刃口改用深色外发光，保证刀光和火花可见 */
+  --canvas-blade: #ffffff;
+  --canvas-blade-glow: rgb(15 23 42 / 0.62);
+  --canvas-blade-glow-soft: rgb(15 23 42 / 0.28);
+  --canvas-cut: #dc2626;
+  --canvas-cut-glow: rgb(220 38 38 / 0.4);
+}
+
+/* ------------------------------------------------------------------ *
+ * 顶栏
+ * ------------------------------------------------------------------ */
+
+.canvas-topbar {
+  position: relative;
+  z-index: 40;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 54px;
+  border-bottom: 1px solid var(--canvas-panel-border);
+  background: var(--canvas-panel-bg);
+  padding: 0 14px;
+  backdrop-filter: blur(12px);
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo {
+  display: flex;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #22d3ee, #6366f1);
+  color: #06121a;
+  font-size: 15px;
+}
+
+.workflow-title-input {
+  min-width: 90px;
+  max-width: 260px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: inherit;
+  outline: none;
+}
+
+.workflow-title-input:hover,
+.workflow-title-input:focus {
+  border-color: var(--canvas-panel-border);
+  background: var(--canvas-chip-bg);
+}
+
+.tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 999px;
+  background: var(--canvas-chip-bg);
+  padding: 5px 12px;
+  font-size: 12px;
+  color: var(--canvas-text);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.tb-btn:hover {
+  background: var(--canvas-chip-hover);
+}
+
+.tb-btn--primary {
+  border-color: transparent;
+  background: var(--canvas-accent);
+  color: #06121a;
+  font-weight: 600;
+}
+
+.tb-btn--primary:hover {
+  background: #67e8f9;
+}
+
+.tb-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.tb-icon-btn {
+  display: flex;
+  height: 30px;
+  width: 30px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  color: var(--canvas-muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.tb-icon-btn:hover {
+  background: var(--canvas-chip-bg);
+  color: var(--canvas-text);
+}
+
+.avatar {
+  display: flex;
+  height: 28px;
+  width: 28px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--canvas-chip-bg);
+  font-size: 12px;
+  color: var(--canvas-muted);
+  cursor: pointer;
+}
+
+.avatar:hover {
+  color: var(--canvas-text);
+}
+
+.avatar img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.dirty-dot {
+  height: 6px;
+  width: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #fbbf24;
+}
+
+/* ------------------------------------------------------------------ *
+ * 画布主体
+ * ------------------------------------------------------------------ */
+
+.canvas-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.canvas-viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-image: radial-gradient(var(--canvas-dot) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+  cursor: grab;
+}
+
+.canvas-viewport.is-panning {
+  cursor: grabbing;
+}
+
+.canvas-viewport.is-cutting {
+  cursor: crosshair;
+}
+
+.canvas-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+.canvas-links {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.flow-line {
+  fill: none;
+  stroke: var(--canvas-link);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: stroke 0.2s ease;
+}
+
+.flow-line--temp {
+  stroke: var(--canvas-accent);
+  stroke-dasharray: 6 5;
+}
+
+/* 刀光当前压住的连线：松手才会断，先给个提示 */
+.flow-line--cut {
+  stroke: var(--canvas-cut);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 6px var(--canvas-cut-glow));
+}
+
+.canvas-cut-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cut-blade {
+  fill: var(--canvas-blade);
+  stroke: none;
+  filter: drop-shadow(0 0 6px var(--canvas-blade-glow))
+    drop-shadow(0 0 18px var(--canvas-blade-glow-soft));
+}
+
+.cut-blade--residual {
+  filter: drop-shadow(0 0 6px var(--canvas-blade-glow))
+    drop-shadow(0 0 20px var(--canvas-blade-glow-soft));
+}
+
+.cut-blade-tip {
+  fill: var(--canvas-blade);
+  filter: drop-shadow(0 0 7px var(--canvas-blade-glow));
+}
+
+.cut-spark {
+  fill: url(#cut-spark-gradient);
+  filter: drop-shadow(0 0 4px var(--canvas-blade-glow));
+}
+
+.canvas-empty {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  display: flex;
+  transform: translate(-50%, -50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: var(--canvas-muted);
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 左侧悬浮工具条 + 添加节点菜单
+ * ------------------------------------------------------------------ */
+
+.canvas-rail {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  z-index: 30;
+  display: flex;
+  transform: translateY(-50%);
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 16px;
+  background: var(--canvas-panel-bg);
+  padding: 6px;
+  box-shadow: var(--canvas-panel-shadow);
+}
+
+.rail-btn {
+  display: flex;
+  height: 34px;
+  width: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 11px;
+  color: var(--canvas-muted);
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.rail-btn:hover {
+  background: var(--canvas-chip-bg);
+  color: var(--canvas-text);
+}
+
+.rail-btn.is-active {
+  background: var(--canvas-accent-soft);
+  color: var(--canvas-accent);
+}
+
+.rail-btn--primary {
+  height: 40px;
+  width: 40px;
+  border-radius: 14px;
+  background: var(--canvas-accent);
+  color: #06121a;
+  font-size: 20px;
+  box-shadow: 0 12px 26px -12px rgba(34, 211, 238, 0.8);
+}
+
+.rail-btn--primary:hover {
+  background: #67e8f9;
+  color: #06121a;
+}
+
+.add-menu {
+  position: absolute;
+  left: 62px;
+  top: 50%;
+  z-index: 35;
+  display: flex;
+  width: 250px;
+  transform: translateY(-50%);
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 14px;
+  background: var(--canvas-panel-bg);
+  padding: 8px;
+  box-shadow: var(--canvas-panel-shadow);
+  backdrop-filter: blur(12px);
+}
+
+.add-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 9px;
+  padding: 7px 8px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.add-menu-item:hover {
+  background: var(--canvas-chip-bg);
+}
+
+.add-menu-icon {
+  display: flex;
+  height: 26px;
+  width: 26px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--canvas-chip-bg);
+  color: var(--canvas-accent);
+  font-size: 14px;
+}
+
+.add-menu-text {
+  min-width: 0;
+}
+
+.add-menu-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.add-menu-desc {
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--canvas-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.add-menu.is-floating {
+  left: auto;
+  top: auto;
+  bottom: auto;
+  z-index: 58;
+  max-height: min(72vh, 470px);
+  transform: none;
+  overflow-y: auto;
+}
+
+.add-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 7px;
+  color: var(--canvas-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.add-menu-count {
+  display: inline-flex;
+  min-width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--canvas-chip-bg);
+  font-size: 10px;
+}
+
+.canvas-context-menu {
+  position: absolute;
+  z-index: 60;
+  display: flex;
+  width: 224px;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 12px;
+  background: var(--canvas-panel-bg);
+  padding: 6px;
+  box-shadow: var(--canvas-panel-shadow);
+  backdrop-filter: blur(14px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.canvas-context-item,
+.canvas-context-subitem {
+  display: grid;
+  align-items: center;
+  border-radius: 8px;
+  color: var(--canvas-text);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.canvas-context-item {
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px 9px;
+}
+
+.canvas-context-item:hover,
+.canvas-context-subitem:hover {
+  background: var(--canvas-chip-bg);
+}
+
+.canvas-context-item:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.canvas-context-item > i:first-child {
+  color: var(--canvas-muted);
+  font-size: 15px;
+}
+
+.canvas-context-arrow {
+  color: var(--canvas-muted);
+  font-size: 15px;
+}
+
+.canvas-context-item kbd {
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 5px;
+  background: var(--canvas-chip-bg);
+  padding: 2px 5px;
+  color: var(--canvas-muted);
+  font-family: inherit;
+  font-size: 9px;
+}
+
+.canvas-context-divider {
+  height: 1px;
+  margin: 4px 5px;
+  background: var(--canvas-panel-border);
+}
+
+.canvas-context-submenu {
+  display: grid;
+  gap: 1px;
+  margin: 1px 0 3px 12px;
+  border-left: 1px solid var(--canvas-panel-border);
+  padding: 2px 0 2px 6px;
+}
+
+.canvas-context-subitem {
+  grid-template-columns: 17px minmax(0, 1fr);
+  gap: 7px;
+  padding: 7px 8px;
+  color: var(--canvas-muted);
+}
+
+.canvas-context-subitem i {
+  color: var(--canvas-accent);
+  font-size: 14px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 浮层面板（工作流 / 素材 / 历史 / 工具 / 灵感画板）
+ * ------------------------------------------------------------------ */
+
+.canvas-panel {
+  position: absolute;
+  left: 66px;
+  top: 14px;
+  bottom: 14px;
+  z-index: 36;
+  display: flex;
+  width: 330px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 16px;
+  background: var(--canvas-panel-bg);
+  box-shadow: var(--canvas-panel-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.canvas-panel.is-chat {
+  left: auto;
+  right: 14px;
+  width: 400px;
+}
+
+.panel-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--canvas-panel-border);
+  padding: 11px 12px;
+}
+
+.panel-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.panel-count {
+  font-size: 11px;
+  color: var(--canvas-muted);
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+}
+
+.panel-body::-webkit-scrollbar,
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.panel-body::-webkit-scrollbar-thumb,
+.chat-messages::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: var(--canvas-chip-hover);
+}
+
+.panel-foot {
+  flex-shrink: 0;
+  border-top: 1px solid var(--canvas-panel-border);
+  padding: 9px 10px;
+}
+
+.panel-tabs {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  border-bottom: 1px solid var(--canvas-panel-border);
+  padding: 8px 10px;
+}
+
+.tab-btn {
+  border-radius: 999px;
+  background: var(--canvas-chip-bg);
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--canvas-muted);
+  cursor: pointer;
+}
+
+.tab-btn.is-active {
+  background: var(--canvas-accent);
+  color: #06121a;
+  font-weight: 600;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--canvas-muted);
+}
+
+.empty-state i {
+  font-size: 22px;
+  opacity: 0.7;
+}
+
+/* 列表条目 */
+
+.item-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  padding: 7px 8px;
+  cursor: pointer;
+}
+
+.item-row:hover {
+  background: var(--canvas-chip-bg);
+}
+
+.item-row.is-active {
+  border-color: var(--canvas-accent);
+  background: var(--canvas-accent-soft);
+}
+
+.item-cover {
+  height: 40px;
+  width: 56px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--canvas-chip-bg);
+  object-fit: cover;
+}
+
+.item-cover--blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--canvas-muted);
+  font-size: 15px;
+}
+
+.item-meta {
+  min-width: 0;
+  flex: 1;
+}
+
+.item-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item-sub {
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--canvas-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  display: flex;
+  height: 24px;
+  width: 24px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  color: var(--canvas-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--canvas-chip-hover);
+  color: var(--canvas-text);
+}
+
+.icon-btn--danger:hover {
+  color: var(--canvas-danger);
+}
+
+/* 素材库 */
+
+.asset-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.asset-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 11px;
+  background: var(--canvas-chip-bg);
+  cursor: pointer;
+}
+
+.asset-card:hover {
+  border-color: var(--canvas-accent);
+}
+
+.asset-thumb {
+  display: block;
+  height: 86px;
+  width: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  object-fit: cover;
+}
+
+.asset-thumb--audio,
+.asset-thumb--blank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--canvas-muted);
+  font-size: 20px;
+}
+
+.asset-name {
+  overflow: hidden;
+  padding: 6px 7px;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-actions {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.asset-card:hover .asset-actions {
+  opacity: 1;
+}
+
+.asset-actions .icon-btn {
+  background: rgba(9, 11, 14, 0.72);
+  color: #e2e8f0;
+}
+
+/* 工具面板 */
+
+.tool-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  padding: 9px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tool-item:hover {
+  background: var(--canvas-chip-bg);
+}
+
+.tool-item.is-active {
+  border-color: var(--canvas-accent);
+  background: var(--canvas-accent-soft);
+}
+
+.tool-icon {
+  display: flex;
+  height: 30px;
+  width: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--canvas-chip-bg);
+  color: var(--canvas-accent);
+  font-size: 15px;
+}
+
+/* 表单 */
+
+.form-row {
+  margin-bottom: 10px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 11px;
+  color: var(--canvas-muted);
+}
+
+.form-input,
+.form-select,
+.form-textarea {
+  width: 100%;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 9px;
+  background: var(--canvas-input-bg);
+  padding: 7px 9px;
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--canvas-text);
+  outline: none;
+}
+
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--canvas-accent);
+}
+
+.form-textarea {
+  height: 86px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+.form-row--split {
+  display: flex;
+  gap: 8px;
+}
+
+.form-row--split > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 9px;
+  background: var(--canvas-chip-bg);
+  padding: 6px 11px;
+  font-size: 12px;
+  color: var(--canvas-text);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--canvas-chip-hover);
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.btn--primary {
+  border-color: transparent;
+  background: var(--canvas-accent);
+  color: #06121a;
+  font-weight: 600;
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: #67e8f9;
+}
+
+.btn--danger:hover:not(:disabled) {
+  color: var(--canvas-danger);
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hint-text {
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--canvas-muted);
+}
+
+.result-thumb {
+  margin-top: 8px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--canvas-panel-border);
+}
+
+/* ------------------------------------------------------------------ *
+ * 灵感画板
+ * ------------------------------------------------------------------ */
+
+.chat-sessions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 5px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--canvas-panel-border);
+  padding: 8px 10px;
+}
+
+.chat-session {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  background: var(--canvas-chip-bg);
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--canvas-muted);
+  cursor: pointer;
+}
+
+.chat-session.is-active {
+  background: var(--canvas-accent);
+  color: #06121a;
+}
+
+.chat-session-name {
+  max-width: 108px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-messages {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.chat-msg {
+  max-width: 88%;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  padding: 8px 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.chat-msg.is-user {
+  margin-left: auto;
+  background: var(--canvas-accent);
+  color: #06121a;
+}
+
+.chat-msg.is-assistant {
+  background: var(--canvas-chip-bg);
+}
+
+.chat-msg.is-system {
+  margin: 0 auto;
+  font-size: 11px;
+  color: var(--canvas-muted);
+}
+
+.chat-msg-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.chat-msg-ref {
+  border-radius: 6px;
+  background: rgba(9, 11, 14, 0.24);
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+.chat-composer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--canvas-panel-border);
+  padding: 10px;
+}
+
+.chat-refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.chat-ref {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 999px;
+  background: var(--canvas-chip-bg);
+  padding: 3px 6px 3px 3px;
+  font-size: 10px;
+  color: var(--canvas-text);
+}
+
+.chat-ref img,
+.chat-ref .chat-ref-icon {
+  height: 22px;
+  width: 22px;
+  border-radius: 50%;
+  background: var(--canvas-chip-hover);
+  object-fit: cover;
+}
+
+.chat-ref .chat-ref-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--canvas-muted);
+  font-size: 11px;
+}
+
+.chat-ref-name {
+  max-width: 92px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.chat-input {
+  width: 100%;
+  height: 62px;
+  resize: none;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 11px;
+  background: var(--canvas-input-bg);
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--canvas-text);
+  outline: none;
+}
+
+.chat-input:focus {
+  border-color: var(--canvas-accent);
+}
+
+.chat-send {
+  display: flex;
+  height: 34px;
+  width: 34px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--canvas-accent);
+  color: #06121a;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.chat-send:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.chat-nodes {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  margin-bottom: 7px;
+  padding-bottom: 2px;
+}
+
+.chat-node-chip {
+  position: relative;
+  flex-shrink: 0;
+  height: 40px;
+  width: 40px;
+  overflow: hidden;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 9px;
+  background: var(--canvas-chip-bg);
+  cursor: grab;
+}
+
+.chat-node-chip img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.chat-node-chip i {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  color: var(--canvas-muted);
+  font-size: 15px;
+}
+
+/* ------------------------------------------------------------------ *
+ * 底部缩放条
+ * ------------------------------------------------------------------ */
+
+.canvas-zoombar {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 999px;
+  background: var(--canvas-panel-bg);
+  padding: 6px 12px;
+  box-shadow: var(--canvas-panel-shadow);
+}
+
+.canvas-zoombar .tb-icon-btn {
+  height: 24px;
+  width: 24px;
+  font-size: 14px;
+}
+
+.zoom-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 3px;
+  width: 96px;
+  border-radius: 4px;
+  background: var(--canvas-chip-hover);
+  cursor: pointer;
+}
+
+.zoom-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 11px;
+  width: 11px;
+  border-radius: 50%;
+  background: var(--canvas-accent);
+}
+
+.zoom-value {
+  width: 42px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--canvas-muted);
+  text-align: right;
+}
+
+/* ------------------------------------------------------------------ *
+ * 弹窗
+ * ------------------------------------------------------------------ */
+
+.modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 6, 12, 0.66);
+  padding: 16px;
+}
+
+.modal {
+  display: flex;
+  width: 100%;
+  max-width: 560px;
+  max-height: 88vh;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--canvas-panel-border);
+  border-radius: 16px;
+  background: var(--canvas-panel-bg);
+  box-shadow: var(--canvas-panel-shadow);
+}
+
+.modal-head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--canvas-panel-border);
+  padding: 12px 14px;
+}
+
+.modal-title {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.modal-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px;
+}
+
+.modal-foot {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--canvas-panel-border);
+  padding: 11px 14px;
+}
+
+.preview-media {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.35);
+  object-fit: contain;
+}
+
+.trim-track {
+  display: flex;
+  gap: 10px;
+}
+
+.trim-track > * {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ------------------------------------------------------------------ *
+ * 响应式
+ * ------------------------------------------------------------------ */
+
+@media (max-width: 1100px) {
+  .canvas-panel {
+    width: 300px;
+  }
+
+  .canvas-panel.is-chat {
+    width: 360px;
+  }
+}
+
+@media (max-width: 900px) {
+  .canvas-topbar {
+    gap: 6px;
+    padding: 0 10px;
+  }
+
+  .workflow-title-input {
+    max-width: 120px;
+  }
+
+  .canvas-panel,
+  .canvas-panel.is-chat {
+    left: 10px;
+    right: 10px;
+    width: auto;
+    top: 10px;
+    bottom: 74px;
+  }
+
+  .canvas-rail {
+    left: 10px;
+    top: auto;
+    bottom: 64px;
+    transform: none;
+  }
+
+  .rail-group {
+    flex-direction: row;
+  }
+
+  .canvas-rail {
+    flex-direction: row;
+  }
+
+  .add-menu {
+    left: 10px;
+    top: auto;
+    bottom: 116px;
+    transform: none;
+  }
+
+  .canvas-zoombar {
+    left: 10px;
+    bottom: 14px;
+  }
+
+  .zoom-range {
+    width: 68px;
+  }
+}

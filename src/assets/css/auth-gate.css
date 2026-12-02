@@ -1,0 +1,511 @@
+/**
+ * 登录 / 注册共用门禁页视觉：弥散背景、玻璃卡片、输入与主按钮动效。
+ * 参考 docs/登录页面.html，按产品能力裁剪（无第三方登录、无 30 天保持登录）。
+ */
+
+.auth-gate {
+  /* 对齐聊天白天选中翠绿（history active #047857） */
+  --auth-brand: #059669;
+  --auth-brand-hover: #047857;
+  /* 输入框焦点：翠绿柔光 */
+  --auth-brand-soft: rgba(5, 150, 105, 0.18);
+  --auth-text: #1e293b;
+  --auth-muted: #64748b;
+  --auth-border: rgba(226, 232, 240, 0.8);
+  --auth-field-bg: rgba(248, 250, 252, 0.8);
+
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 100%;
+  display: grid;
+  /*
+   * 注册页有 7 个字段，矮屏（笔记本 800–900px 高）一定装不下。
+   * body 是 overflow:hidden，所以滚动必须发生在这里：
+   * - height:100% 把门禁页锁在视口内，多出来的内容变成内部滚动而不是被裁掉；
+   * - place-items: safe center 让内容装得下时居中、装不下时从顶部排，
+   *   否则居中会把超出部分顶到滚动原点之上，用户永远滚不到最上面的字段。
+   */
+  place-items: safe center;
+  padding: 24px 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* 内部滚动时给一条细滚动条，避免内容高时出现系统默认的宽条压在玻璃卡片旁边 */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(at 0% 0%, rgba(22, 119, 255, 0.12) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(64, 150, 255, 0.1) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(9, 88, 217, 0.08) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(22, 119, 255, 0.06) 0px, transparent 50%);
+  font-family:
+    Inter,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+}
+
+/* WebKit 系内核不认 scrollbar-width，单独声明细滚动条 */
+.auth-gate::-webkit-scrollbar {
+  width: 8px;
+}
+
+.auth-gate::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auth-gate::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* 登录 / 注册页都只留 WebGL 背景层，撤掉四角冷色弥散 */
+.auth-gate--bare {
+  background-image: none;
+}
+
+/* 背景效果层：z-index 0，卡片 z-index 1 压在上面（GhostFibers / LightTunnel 共用） */
+.auth-gate__fibers {
+  z-index: 0;
+}
+
+.auth-gate__panel {
+  position: relative;
+  z-index: 1;
+  width: min(440px, 100%);
+  padding: 34px 32px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    0 20px 50px rgba(0, 0, 0, 0.06),
+    0 1px 3px rgba(0, 0, 0, 0.03);
+  transition:
+    opacity 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.auth-gate__panel--leaving {
+  opacity: 0;
+  transform: translateX(-48px);
+}
+
+.auth-gate__panel--leaving-right {
+  opacity: 0;
+  transform: translateX(48px);
+}
+
+.auth-gate__panel--enter {
+  animation: auth-panel-enter 0.45s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.auth-gate__panel--enter-left {
+  animation: auth-panel-enter-left 0.45s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+}
+
+.auth-gate__header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.auth-gate__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 10px 24px rgba(71, 118, 230, 0.22);
+  animation: auth-float 6s ease-in-out infinite;
+}
+
+.auth-gate__logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.auth-gate__brand {
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--auth-brand);
+}
+
+.auth-gate__title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--auth-text);
+  line-height: 1.3;
+}
+
+.auth-gate__subtitle {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--auth-muted);
+}
+
+.auth-gate__form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 内联提示条：用于「邮箱未验证无法登录」这类需要用户读一行再决定下一步的错误 */
+.auth-gate__alert {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(217, 119, 6, 0.28);
+  border-radius: 12px;
+  background: rgba(254, 243, 199, 0.72);
+  color: #92400e;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.auth-gate__alert p {
+  margin: 0;
+}
+
+.auth-gate__alert-link {
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #b45309;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.auth-gate__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.auth-gate__label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #334155;
+}
+
+/** 标签内的「必填」小标：只在后端确认需要邮箱验证后出现。 */
+.auth-gate__required {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.auth-gate__control {
+  display: flex;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--auth-field-bg);
+  border: 1px solid var(--auth-border);
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.auth-gate__control:focus-within {
+  background: #fff;
+  border-color: transparent;
+  box-shadow:
+    0 0 0 3px var(--auth-brand-soft),
+    0 4px 14px rgba(5, 150, 105, 0.1);
+}
+
+.auth-gate__control-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 14px;
+  color: #94a3b8;
+}
+
+.auth-gate__control input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--auth-text);
+}
+
+/*
+ * 关掉浏览器自带的密码显隐 / 清除按钮（Edge 的 ::-ms-reveal 最常见）。
+ * 否则会和右侧自定义「眼睛」叠成两个图标。
+ */
+.auth-gate__control input[type='password']::-ms-reveal,
+.auth-gate__control input[type='password']::-ms-clear {
+  display: none;
+}
+
+.auth-gate__control input::placeholder {
+  color: #94a3b8;
+}
+
+.auth-gate__eye {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 4px;
+  border: 0;
+  background: transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: color 0.2s ease;
+}
+
+.auth-gate__eye:hover {
+  color: #475569;
+}
+
+.auth-gate__eye.is-active {
+  color: var(--auth-brand);
+}
+
+.auth-gate__submit {
+  margin-top: 4px;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--auth-brand);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(5, 150, 105, 0.28);
+  transition:
+    background 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.15s ease;
+}
+
+.auth-gate__submit:hover:not(:disabled) {
+  background: var(--auth-brand-hover);
+  box-shadow: 0 12px 28px rgba(4, 120, 87, 0.32);
+}
+
+.auth-gate__submit:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.auth-gate__submit:disabled {
+  cursor: progress;
+  opacity: 0.92;
+}
+
+.auth-gate__submit-icon {
+  display: inline-flex;
+  transition: transform 0.2s ease;
+}
+
+.auth-gate__submit:hover:not(:disabled) .auth-gate__submit-icon--arrow {
+  transform: translateX(2px);
+}
+
+.auth-gate__submit-icon--spin {
+  animation: auth-spin 0.8s linear infinite;
+}
+
+.auth-gate__switch {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--auth-muted);
+}
+
+.auth-gate__switch button {
+  margin-left: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--auth-brand);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+  text-decoration: none;
+}
+
+.auth-gate__switch button:hover {
+  color: var(--auth-brand-hover);
+  text-decoration: none;
+}
+
+.auth-gate__hint {
+  margin-top: -2px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #94a3b8;
+}
+
+.auth-gate__captcha {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.auth-gate__captcha .auth-gate__control {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-gate__captcha-image {
+  flex: none;
+  width: 132px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--auth-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f4f6fa;
+  color: #8c8c8c;
+  font-size: 12px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.auth-gate__captcha-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.auth-gate__captcha-image:disabled {
+  cursor: progress;
+}
+
+/* 邮箱验证码：输入框 + 「获取验证码」按钮（与图形验证码同一行布局，按钮换成文字按钮） */
+.auth-gate__code {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.auth-gate__code .auth-gate__control {
+  flex: 1;
+  min-width: 0;
+}
+
+.auth-gate__code-btn {
+  flex: none;
+  min-width: 104px;
+  padding: 0 12px;
+  border: 1px solid rgba(79, 70, 229, 0.32);
+  border-radius: 12px;
+  background: rgba(99, 102, 241, 0.08);
+  color: var(--auth-brand);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.auth-gate__code-btn:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(79, 70, 229, 0.48);
+}
+
+.auth-gate__code-btn:disabled {
+  background: rgba(148, 163, 184, 0.12);
+  border-color: rgba(148, 163, 184, 0.32);
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+@keyframes auth-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes auth-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes auth-panel-enter-left {
+  from {
+    opacity: 0;
+    transform: translateX(-48px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-gate__panel {
+    padding: 32px 22px;
+  }
+
+  .auth-gate__title {
+    font-size: 22px;
+  }
+}

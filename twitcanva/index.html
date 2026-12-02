@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 画布</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <style>
+    /* Custom scrollbar for better aesthetics */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #0f0f0f;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #333;
+      border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: #444;
+    }
+
+    /*
+     * 画布是一个「固定视口 + 用 transform 平移」的应用，文档自身绝不该滚动。
+     *
+     * 只给 body 写 overflow:hidden 是不够的：规范里 body 的 overflow 会传播到视口，
+     * 但滚动容器仍是 <html>，**程序化滚动照样生效**——最典型的就是节点里的
+     * <textarea autoFocus>：浏览器为了露出刚聚焦的元素会把整个文档滚下去一两千像素，
+     * 于是画布底板 #canvas-background（absolute inset-0）整块离开视口，
+     * 空白处 pointerdown 的 target 变成 <html>，中键平移和框选一起静默失效。
+     * 所以这里把高度钉死、并把 overflow 同时按在 html 上。
+     */
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      background-color: #050505;
+      color: #e5e5e5;
+      /* Prevent body scroll, handle in canvas */
+    }
+  </style>
+
+</head>
+
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/index.tsx"></script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Jiguang AI">
+  <defs>
+    <linearGradient id="jg-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1228"/>
+      <stop offset=".48" stop-color="#12285A"/>
+      <stop offset="1" stop-color="#1677FF"/>
+    </linearGradient>
+    <linearGradient id="jg-arc-main" x1="14" y1="50" x2="50" y2="14" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B1FF"/>
+      <stop offset=".5" stop-color="#E6F4FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="jg-arc-soft" x1="12" y1="52" x2="48" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1677FF" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#3B9EFF" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#BAE0FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#jg-bg)"/>
+  <path d="M13 47c7-15 14-24 23-30 8-5.5 15-7.5 18-7.5" stroke="url(#jg-arc-soft)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M11 51c8-17 16-26 26-32 7.5-4.5 14-6.5 17-6.5" stroke="url(#jg-arc-main)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M17 53c6.5-13 13-20.5 21.5-26 6-4 12-6 15.5-6" stroke="#BAE0FF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <path d="M41 17.2l1.2 2.85 3 .38-2.25 2.05.68 2.95L41 23.7l-2.63 1.73.68-2.95-2.25-2.05 3-.38z" fill="#FFFFFF"/>
+  <circle cx="25.5" cy="35" r="1.25" fill="#E6F4FF" fill-opacity=".92"/>
+  <circle cx="33" cy="28.5" r=".95" fill="#FFFFFF" fill-opacity=".78"/>
+</svg>

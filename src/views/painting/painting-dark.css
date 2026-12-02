@@ -1,0 +1,384 @@
+/*
+ * 绘画页深色主题（极夜）—— 页面自身 class 的覆盖
+ * ==============================================
+ *
+ * 与顶栏右上角的主题切换按钮联动：按钮走 AppTopBar → useShellTheme，
+ * 绘画页从同一个 composable 读 isDark，深色时根节点挂 \`draw-studio--dark\`（外加公共层的 \`page-dark\`）。
+ *
+ * 模板里那些 Tailwind 原子类（bg-white / text-gray-900 …）由公共层
+ * assets/css/page-dark.css 统一换色，本文件只保留「绘画页自己的 class」：
+ * 提示词输入栏、参考图条、比例方块、骨架、结果卡、工具库、工具表单。
+ *
+ * 前缀写成 \`.draw-studio.draw-studio--dark\`（0,3,0）：子组件的 scoped 样式编译后是
+ * \`.card[data-v-x]\`（0,2,0），只写一个类会与它同权重、胜负取决于注入顺序。
+ * 配色 token（--ds-*）由公共层在同一根节点上给出。
+ */
+
+/* ─────────────────────────────────────────────────────────────
+ * 下面是绘画页自身 scoped 样式里写死的颜色（PaintingView.vue）。
+ * 这些类名只在绘画页出现，但 scoped 会给它们加 data-v 权重，
+ * 所以同样靠 \`.draw-studio.draw-studio--dark\` 压过去。
+ * ──────────────────────────────────────────────────────────── */
+
+/* 提示词输入栏：浅色靠白卡 + 软阴影浮起，深色靠「比画布亮一档 + 描边」 */
+.draw-studio.draw-studio--dark .draw-composer {
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.42);
+}
+
+.draw-studio.draw-studio--dark .draw-composer.is-dragging {
+  border-color: #2dd4bf;
+  box-shadow:
+    0 0 0 3px rgba(45, 212, 191, 0.2),
+    0 4px 24px rgba(0, 0, 0, 0.45);
+}
+
+.draw-studio.draw-studio--dark .drop-hint {
+  border-color: rgba(45, 212, 191, 0.7);
+  background: rgba(13, 148, 136, 0.24);
+  color: #99f6e4;
+}
+
+/* 参考图条 */
+.draw-studio.draw-studio--dark .reference-strip {
+  border-color: var(--ds-line);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.draw-studio.draw-studio--dark .reference-count {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .reference-status {
+  color: #2dd4bf;
+}
+
+.draw-studio.draw-studio--dark .reference-status.is-ready {
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .reference-thumb {
+  border-color: var(--ds-line-2);
+  background: var(--ds-raise);
+  box-shadow:
+    0 2px 5px rgba(0, 0, 0, 0.4),
+    0 9px 20px rgba(0, 0, 0, 0.35);
+}
+
+.draw-studio.draw-studio--dark .reference-thumb:hover {
+  box-shadow:
+    0 0 0 3px rgba(45, 212, 191, 0.16),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.draw-studio.draw-studio--dark .reference-name {
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .reference-ready {
+  border-color: rgba(20, 23, 34, 0.92);
+}
+
+/* 移除按钮的描边要贴着深色卡片，白圈在暗底上像贴纸 */
+.draw-studio.draw-studio--dark .reference-remove {
+  border-color: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .reference-add {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .reference-add:hover {
+  border-color: #14b8a6;
+  background: rgba(45, 212, 191, 0.1);
+  color: #5eead4;
+}
+
+/* 比例方块与比例面板：未选中时方块是白底，深色下会变成一个亮点 */
+.draw-studio.draw-studio--dark .ratio-shape {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.draw-studio.draw-studio--dark .ratio-shape--sm {
+  background: transparent;
+  color: #8b95a8;
+}
+
+.draw-studio.draw-studio--dark .ratio-tile {
+  border-color: var(--ds-line);
+  color: var(--ds-ink-2);
+}
+
+.draw-studio.draw-studio--dark .ratio-tile:hover {
+  border-color: var(--ds-line-2);
+  background: var(--ds-hover);
+  color: var(--ds-ink);
+}
+
+.draw-studio.draw-studio--dark .ratio-tile.is-active {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.draw-studio.draw-studio--dark .ratio-tile.is-active .ratio-shape {
+  background: rgba(52, 211, 153, 0.32);
+}
+
+/* 生成按钮：浅色是近黑底，深色下会和背景糊成一片，改成品牌青绿 */
+.draw-studio.draw-studio--dark .generate-btn {
+  background: linear-gradient(135deg, #10b981, #0d9488);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.22);
+}
+
+.draw-studio.draw-studio--dark .generate-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #34d399, #14b8a6);
+}
+
+/* 结果卡与骨架 */
+.draw-studio.draw-studio--dark .result-skeleton {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .result-skeleton__art,
+.draw-studio.draw-studio--dark .result-skeleton__line {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.draw-studio.draw-studio--dark .result-action {
+  color: #8b95a8;
+}
+
+/* 卡片悬停：浅色把描边压深，深色要提亮 */
+.draw-studio.draw-studio--dark .card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 10px 24px rgba(0, 0, 0, 0.45),
+    0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+.draw-studio.draw-studio--dark .custom-shadow {
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * 工具库（PaintingToolLibrary.vue）
+ * ──────────────────────────────────────────────────────────── */
+
+.draw-studio.draw-studio--dark .library-back,
+.draw-studio.draw-studio--dark .runner-back,
+.draw-studio.draw-studio--dark .result-stop {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ds-ink-2);
+}
+
+.draw-studio.draw-studio--dark .library-back:hover,
+.draw-studio.draw-studio--dark .runner-back:hover {
+  border-color: rgba(52, 211, 153, 0.5);
+  color: var(--ds-accent);
+}
+
+.draw-studio.draw-studio--dark .library-title h1,
+.draw-studio.draw-studio--dark .runner-name strong,
+.draw-studio.draw-studio--dark .result-guide h2,
+.draw-studio.draw-studio--dark .tool-card-body strong,
+.draw-studio.draw-studio--dark .tool-panel__title strong {
+  color: var(--ds-ink);
+}
+
+.draw-studio.draw-studio--dark .library-title p,
+.draw-studio.draw-studio--dark .library-state,
+.draw-studio.draw-studio--dark .runner-name span,
+.draw-studio.draw-studio--dark .tool-card-body p,
+.draw-studio.draw-studio--dark .tool-panel__title span {
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .library-state--error,
+.draw-studio.draw-studio--dark .result-empty--error {
+  color: #fca5a5;
+}
+
+.draw-studio.draw-studio--dark .library-nav {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .library-nav__indicator {
+  background: var(--ds-accent-soft);
+}
+
+.draw-studio.draw-studio--dark .library-nav button {
+  color: var(--ds-ink-2);
+}
+
+.draw-studio.draw-studio--dark .library-nav button:hover:not(.active) {
+  background: var(--ds-hover);
+  color: var(--ds-ink);
+}
+
+.draw-studio.draw-studio--dark .library-nav button.active {
+  color: var(--ds-accent);
+}
+
+.draw-studio.draw-studio--dark .library-nav-count {
+  color: #6b7488;
+}
+
+.draw-studio.draw-studio--dark .library-nav button.active .library-nav-count {
+  color: var(--ds-accent);
+}
+
+.draw-studio.draw-studio--dark .tool-card {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .tool-card:hover {
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.draw-studio.draw-studio--dark .tool-card-go {
+  color: #2dd4bf;
+}
+
+/* ─────────────────────────────────────────────────────────────
+ * 工具表单 + 结果区（PaintingToolRunner.vue / AgentToolPanel.vue）
+ * 表单面板是智能体页共用的组件，这里只覆盖「在绘画页深色容器里」的那一份，
+ * 智能体页没有 .draw-studio--dark，不受影响。
+ * ──────────────────────────────────────────────────────────── */
+
+.draw-studio.draw-studio--dark .tool-runner {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .runner-head,
+.draw-studio.draw-studio--dark .tool-panel__head,
+.draw-studio.draw-studio--dark .tool-panel__foot {
+  border-color: var(--ds-line);
+}
+
+/* 右栏结果区比卡片再暗一档，和左栏表单区分开 */
+.draw-studio.draw-studio--dark .runner-result {
+  background: var(--ds-inset);
+}
+
+.draw-studio.draw-studio--dark .result-empty {
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .result-empty i {
+  color: #3d4658;
+}
+
+.draw-studio.draw-studio--dark .result-empty--error i {
+  color: #f87171;
+}
+
+.draw-studio.draw-studio--dark .result-note,
+.draw-studio.draw-studio--dark .guide-foot,
+.draw-studio.draw-studio--dark .tool-panel__hint,
+.draw-studio.draw-studio--dark .tool-panel__foot-hint {
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .guide-intro,
+.draw-studio.draw-studio--dark .guide-block ol,
+.draw-studio.draw-studio--dark .guide-block ul {
+  color: var(--ds-ink-2);
+}
+
+.draw-studio.draw-studio--dark .guide-block h3,
+.draw-studio.draw-studio--dark .tool-panel__label {
+  color: #cbd5e1;
+}
+
+.draw-studio.draw-studio--dark .guide-block--tips {
+  background: rgba(45, 212, 191, 0.1);
+}
+
+.draw-studio.draw-studio--dark .guide-block--tips h3,
+.draw-studio.draw-studio--dark .guide-block--tips ul {
+  color: #5eead4;
+}
+
+.draw-studio.draw-studio--dark .guide-foot {
+  border-top-color: var(--ds-line);
+}
+
+.draw-studio.draw-studio--dark .result-card {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .result-card img {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.draw-studio.draw-studio--dark .result-narration {
+  background: var(--ds-raise);
+  color: var(--ds-ink-2);
+}
+
+/* 表单面板本体 */
+.draw-studio.draw-studio--dark .tool-panel {
+  border-right-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__uploader {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--ds-ink-3);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__uploader:hover {
+  border-color: var(--ds-blue);
+  color: #93c5fd;
+}
+
+.draw-studio.draw-studio--dark .tool-panel__picked {
+  border-color: var(--ds-line);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__chips button {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ds-ink-2);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__chips button.active {
+  border-color: rgba(96, 165, 250, 0.6);
+  background: var(--ds-blue-soft);
+  color: #93c5fd;
+}
+
+.draw-studio.draw-studio--dark .tool-panel__control {
+  border-color: var(--ds-line-2);
+  background: var(--ds-raise);
+  color: var(--ds-ink);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__control::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.draw-studio.draw-studio--dark .tool-panel__control:focus {
+  border-color: var(--ds-blue);
+}
+
+/* 原生下拉展开后的选项列表由浏览器绘制，必须单独给底色，否则是白底深字 */
+.draw-studio.draw-studio--dark .tool-panel__control option {
+  background: var(--ds-raise);
+  color: var(--ds-ink);
+}

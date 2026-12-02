@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <defs>
+    <linearGradient id="aurora" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00f2ff"/>
+      <stop offset="50%" stop-color="#7b61ff"/>
+      <stop offset="100%" stop-color="#ff006e"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="6" fill="#0a0e27"/>
+  <path d="M 8 20 Q 12 10, 16 16 T 24 12" stroke="url(#aurora)" stroke-width="2.5" fill="none" opacity="0.9"/>
+  <path d="M 6 18 Q 10 12, 16 18 T 26 14" stroke="url(#aurora)" stroke-width="2" fill="none" opacity="0.6"/>
+  <path d="M 10 22 Q 14 14, 16 20 T 22 16" stroke="url(#aurora)" stroke-width="1.5" fill="none" opacity="0.4"/>
+</svg>

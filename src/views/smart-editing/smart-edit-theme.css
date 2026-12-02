@@ -1,0 +1,237 @@
+/*
+ * 智能修图 · 主题令牌（极夜 / 浅色）
+ * ================================
+ *
+ * 修图工作台是按深色稿直出的：画布、侧栏、弹窗里的颜色原本都写死在各自的
+ * scoped 样式里。这层把「表面 / 文字 / 描边 / 强调色」抽成 --se-* 语义令牌，
+ * 深色值保持原样，浅色只在 `.is-light` 里换一套值 —— 各文件里不再出现两套规则。
+ *
+ * 用法：工作台根节点挂 `ai-retouch-workbench`，深色原样、浅色再加 `is-light`
+ * （状态来自 useShellTheme 的 isLight）。弹窗是工作台的子节点，直接继承令牌。
+ *
+ * 注意：
+ *   - 照片上的叠加层（裁剪蒙版的白框、涂抹笔刷环、遮罩阴影）不在此列，
+ *     它们必须和图片本身对比，不能跟着页面主题变。
+ *   - 品牌色（导出蓝 #2f6bff、添加绿 #10b981、标记黄）深浅两套通用，不进令牌。
+ */
+
+.ai-retouch-workbench {
+  /* 表面 */
+  --se-bg: #0d0f17;
+  --se-canvas: #0e111a;
+  --se-panel: #121520;
+  --se-raise: #171b26;
+  --se-card: #1a1e2c;
+  --se-card-hover: #1d2333;
+  --se-inset: #0f121d;
+  --se-bubble: #1c2132;
+  --se-bubble-self: #2a2145;
+  --se-checker: #1b1f31;
+  --se-checker-2: #161a27;
+  --se-grid: rgba(255, 255, 255, 0.03);
+  --se-sample-1a: #2a334d;
+  --se-sample-1b: #151928;
+  --se-sample-2a: #372a4d;
+  --se-sample-2b: #171528;
+  --se-sample-3a: #4d3a2a;
+  --se-sample-3b: #281c15;
+
+  /* 文字 */
+  --se-ink: #e2e8f0;
+  --se-ink-strong: #f1f5f9;
+  --se-ink-2: #cbd5e1;
+  --se-ink-3: #94a3b8;
+  --se-ink-4: #64748b;
+  --se-ink-5: #475569;
+  --se-icon-faint: #334155;
+
+  /* 描边与图层 */
+  --se-line: rgba(255, 255, 255, 0.08);
+  --se-line-strong: rgba(255, 255, 255, 0.14);
+  --se-field-line: rgba(120, 130, 160, 0.3);
+  --se-field-line-weak: rgba(120, 130, 160, 0.18);
+  --se-hover: rgba(255, 255, 255, 0.05);
+  --se-hover-strong: rgba(255, 255, 255, 0.09);
+  --se-tint: rgba(255, 255, 255, 0.04);
+  --se-tint-weak: rgba(255, 255, 255, 0.02);
+
+  /* 强调色：本模块的天蓝 */
+  --se-accent: #38bdf8;
+  --se-accent-ink: #7dd3fc;
+  --se-accent-soft: rgba(56, 189, 248, 0.12);
+  --se-accent-soft-2: rgba(56, 189, 248, 0.14);
+  --se-accent-fill: rgba(56, 189, 248, 0.35);
+  --se-accent-border: rgba(56, 189, 248, 0.2);
+  --se-accent-deep: rgba(8, 47, 73, 0.92);
+  /* 悬停时更接近白的那一档天蓝（工具栏条目） */
+  --se-accent-ink-strong: #e0f2fe;
+
+  /* 强调色：紫（项目块 / 示例按钮） */
+  --se-purple: #a855f7;
+  --se-purple-ink: #d8b4fe;
+  --se-purple-ink-2: #c084fc;
+  --se-purple-soft: rgba(168, 85, 247, 0.12);
+  --se-purple-soft-2: rgba(124, 92, 246, 0.18);
+  --se-purple-border: rgba(196, 181, 253, 0.35);
+  --se-icon-bg: #581c87;
+
+  /* 语义色 */
+  --se-danger: #f87171;
+  --se-danger-ink: #fca5a5;
+  --se-danger-soft: rgba(248, 113, 113, 0.14);
+  --se-danger-border: rgba(248, 113, 113, 0.35);
+  --se-warn: #fbbf24;
+  --se-warn-ink: #fb923c;
+  --se-warn-soft: rgba(251, 146, 60, 0.12);
+  --se-warn-border: rgba(251, 146, 60, 0.38);
+  --se-success: #34d399;
+  --se-success-soft: rgba(52, 211, 153, 0.12);
+  --se-success-border: rgba(52, 211, 153, 0.32);
+
+  /* 悬浮层 / 遮罩 */
+  --se-scrim: rgba(4, 6, 14, 0.72);
+  --se-veil: rgba(8, 11, 18, 0.62);
+  --se-badge-bg: rgba(15, 18, 29, 0.85);
+  --se-toolbar-top: rgba(30, 41, 59, 0.98);
+  --se-toolbar-bottom: rgba(15, 23, 42, 0.98);
+  --se-toolbar-head: rgba(15, 23, 42, 0.44);
+  --se-btn-muted: #252a3b;
+  --se-chip-close: #334155;
+
+  /* 滚动条 */
+  --se-scroll-thumb: rgba(100, 116, 139, 0.72);
+  --se-scroll-thumb-hover: rgba(125, 211, 252, 0.78);
+}
+
+/*
+ * 浅色：画布取壳层 body 的冷灰，侧栏与弹窗走纯白，
+ * 让「画布 < 面板 < 浮层」的层级靠明度差表达（深色下靠的是反过来的抬升）。
+ */
+.ai-retouch-workbench.is-light {
+  --se-bg: #f4f6fb;
+  --se-canvas: #eef1f7;
+  --se-panel: #ffffff;
+  --se-raise: #ffffff;
+  --se-card: #f8fafc;
+  --se-card-hover: #f1f5f9;
+  --se-inset: #f7f9fc;
+  --se-bubble: #f1f5f9;
+  --se-bubble-self: #f3ecff;
+  --se-checker: #e3e8f1;
+  --se-checker-2: #eef1f6;
+  --se-grid: rgba(15, 23, 42, 0.05);
+  --se-sample-1a: #dfe7f5;
+  --se-sample-1b: #eef2f9;
+  --se-sample-2a: #e6def5;
+  --se-sample-2b: #f3eef9;
+  --se-sample-3a: #f0e3d6;
+  --se-sample-3b: #f8f2eb;
+
+  --se-ink: #1f2937;
+  --se-ink-strong: #0f172a;
+  --se-ink-2: #475569;
+  --se-ink-3: #5f6d80;
+  --se-ink-4: #6f7d8f;
+  --se-ink-5: #8b97a6;
+  --se-icon-faint: #cbd5e1;
+
+  --se-line: rgba(15, 23, 42, 0.08);
+  --se-line-strong: rgba(15, 23, 42, 0.16);
+  --se-field-line: rgba(15, 23, 42, 0.16);
+  --se-field-line-weak: rgba(15, 23, 42, 0.09);
+  --se-hover: rgba(15, 23, 42, 0.05);
+  --se-hover-strong: rgba(15, 23, 42, 0.08);
+  --se-tint: rgba(15, 23, 42, 0.03);
+  --se-tint-weak: rgba(15, 23, 42, 0.015);
+
+  --se-accent: #0284c7;
+  --se-accent-ink: #0369a1;
+  --se-accent-soft: rgba(2, 132, 199, 0.09);
+  --se-accent-soft-2: rgba(2, 132, 199, 0.13);
+  --se-accent-fill: rgba(2, 132, 199, 0.16);
+  --se-accent-border: rgba(2, 132, 199, 0.34);
+  --se-accent-deep: rgba(2, 132, 199, 0.12);
+  --se-accent-ink-strong: #075985;
+
+  --se-purple: #7c3aed;
+  --se-purple-ink: #6d28d9;
+  --se-purple-ink-2: #7c3aed;
+  --se-purple-soft: rgba(124, 58, 237, 0.09);
+  --se-purple-soft-2: rgba(124, 58, 237, 0.14);
+  --se-purple-border: rgba(124, 58, 237, 0.32);
+  --se-icon-bg: #ede9fe;
+
+  --se-danger: #dc2626;
+  --se-danger-ink: #b91c1c;
+  --se-danger-soft: rgba(220, 38, 38, 0.08);
+  --se-danger-border: rgba(220, 38, 38, 0.28);
+  --se-warn: #b45309;
+  --se-warn-ink: #c2410c;
+  --se-warn-soft: rgba(245, 158, 11, 0.1);
+  --se-warn-border: rgba(217, 119, 6, 0.3);
+  --se-success: #059669;
+  --se-success-soft: rgba(5, 150, 105, 0.09);
+  --se-success-border: rgba(5, 150, 105, 0.28);
+
+  --se-scrim: rgba(15, 23, 42, 0.42);
+  --se-veil: rgba(248, 250, 252, 0.72);
+  --se-badge-bg: rgba(255, 255, 255, 0.9);
+  --se-toolbar-top: #ffffff;
+  --se-toolbar-bottom: #ffffff;
+  --se-toolbar-head: rgba(241, 245, 249, 0.9);
+  --se-btn-muted: #eef1f6;
+  --se-chip-close: #cbd5e1;
+
+  --se-scroll-thumb: rgba(100, 116, 139, 0.35);
+  --se-scroll-thumb-hover: rgba(2, 132, 199, 0.55);
+
+  /* 原生控件（range 滑块、滚动条、textarea 光标）跟着转浅色 */
+  color-scheme: light;
+}
+
+/*
+ * 深色下黑色投影本来就沉在暗底里，浅色下同一份投影会糊成一团灰。
+ * 只挑几处面积大的浮层换轻投影，卡片描边已经足够分层。
+ */
+.ai-retouch-workbench.is-light .canvas-bottom-toolbar {
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+}
+
+.ai-retouch-workbench.is-light .sidebar,
+.ai-retouch-workbench.is-light .record-panel,
+.ai-retouch-workbench.is-light .adv-panel,
+.ai-retouch-workbench.is-light .mention-picker,
+.ai-retouch-workbench.is-light .layer-toolbar {
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+}
+
+.ai-retouch-workbench.is-light .stage-layer img {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+}
+
+/* 示例四格卡片：深色下的重投影在浅灰画布上会糊成一块，收轻一点 */
+.ai-retouch-workbench.is-light .image-card {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+}
+
+/* 标题渐变自带一圈粉色外发光，浅底上会显得发虚 */
+.ai-retouch-workbench.is-light .main-title {
+  text-shadow: none;
+}
+
+.ai-retouch-workbench.is-light .mask-modal,
+.ai-retouch-workbench.is-light .crop-modal,
+.ai-retouch-workbench.is-light .stretch-modal {
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+.ai-retouch-workbench.is-light .mask-modal__canvas,
+.ai-retouch-workbench.is-light .crop-image,
+.ai-retouch-workbench.is-light .stretch-placed {
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);
+}
+
+/* 侧栏左边线在浅色下要实一点，否则和画布糊在一起 */
+.ai-retouch-workbench.is-light .sidebar {
+  border-left-color: var(--se-line);
+}

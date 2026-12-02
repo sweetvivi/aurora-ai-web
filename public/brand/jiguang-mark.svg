@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="IAI">
+  <defs>
+    <linearGradient id="jg-tile" x1="12" y1="4" x2="52" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0B1228"/>
+      <stop offset=".45" stop-color="#153A7A"/>
+      <stop offset="1" stop-color="#1677FF"/>
+    </linearGradient>
+    <linearGradient id="jg-arc" x1="16" y1="48" x2="48" y2="12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#69B1FF"/>
+      <stop offset=".55" stop-color="#E6F4FF"/>
+      <stop offset="1" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <linearGradient id="jg-arc-soft" x1="20" y1="50" x2="44" y2="18" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1677FF" stop-opacity="0"/>
+      <stop offset=".35" stop-color="#4096FF" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#BAE0FF"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#jg-tile)"/>
+  <!-- soft aurora ribbons -->
+  <path d="M14 46c6-14 12-22 20-28 8-6 14-8 16-8" stroke="url(#jg-arc-soft)" stroke-width="7" stroke-linecap="round"/>
+  <path d="M12 50c8-16 15-24 24-30 7-5 13-7 16-7" stroke="url(#jg-arc)" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M18 52c6-12 12-19 20-24 6-4 11-6 14-6" stroke="#BAE0FF" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <!-- AI spark -->
+  <path d="M40 18.5l1.15 2.7 2.85.35-2.15 1.95.65 2.8L40 24.7l-2.5 1.6.65-2.8-2.15-1.95 2.85-.35z" fill="#FFFFFF"/>
+  <circle cx="26" cy="34" r="1.2" fill="#E6F4FF" fill-opacity=".9"/>
+  <circle cx="33" cy="28" r=".9" fill="#FFFFFF" fill-opacity=".75"/>
+</svg>

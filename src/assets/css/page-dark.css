@@ -1,0 +1,334 @@
+/*
+ * 全站「栏目页」深色主题公共层（极夜）
+ * ==================================
+ *
+ * 给壳里那些「设计稿直出」的业务页（AI 绘画 / 超级智能体 …）用：
+ * 模板里颜色直接写在 Tailwind 原子类上（bg-white / text-gray-900 / border-gray-100 …），
+ * 这层把它们统一换成深色值；页面自己特有的 class 仍由页面自己的 dark 表覆盖。
+ *
+ * 用法：页面根节点在深色时挂 \`page-dark\`（状态来自 useShellTheme 的 isDark）。
+ *
+ * 选择器前缀写成 \`.page-dark.page-dark\`（0,2,0 / 后代 0,3,0）是必需的：
+ * 子组件的 scoped 样式编译后是 \`.card[data-v-x]\`（0,2,0），
+ * 若只写 \`.page-dark .card\` 就与它同权重，胜负取决于样式注入顺序。
+ * 多带一个类（同一个元素匹配两次）就稳定压过 scoped 规则，也不依赖 UnoCSS 的注入次序。
+ *
+ * 配色取壳层既有深色 token（styles/shell.css、views/chat/new-chat.css），
+ * 与左侧栏、顶栏是同一套黑：
+ *   画布 #0b0e14（--main-bg）    卡片 #141722（--surface-solid）
+ *   正文 #e8edf5（--ink）        次级 #a8b0c0（--ink-2）   弱化 #7a8499（--ink-3）
+ *   描边 rgba(255,255,255,.08)（--line） / 更强 rgba(255,255,255,.14)（--line-2）
+ */
+
+.page-dark.page-dark {
+  --ds-canvas: #0b0e14;
+  --ds-surface: #141722;
+  --ds-inset: #0e1219;
+  --ds-raise: #1a1e2b;
+  --ds-ink: #e8edf5;
+  --ds-ink-2: #a8b0c0;
+  --ds-ink-3: #7a8499;
+  --ds-line: rgba(255, 255, 255, 0.08);
+  --ds-line-2: rgba(255, 255, 255, 0.14);
+  --ds-hover: rgba(255, 255, 255, 0.06);
+  --ds-hover-strong: rgba(255, 255, 255, 0.1);
+  --ds-accent: #34d399;
+  --ds-accent-strong: #10b981;
+  --ds-accent-soft: rgba(52, 211, 153, 0.14);
+  --ds-blue: #60a5fa;
+  --ds-blue-soft: rgba(96, 165, 250, 0.14);
+
+  /* 原生控件（select / 滚动条 / 日期选择器）跟着转深色，不然下拉列表是白底 */
+  color-scheme: dark;
+  background: var(--ds-canvas);
+  color: var(--ds-ink);
+}
+
+/* ── 文字：灰阶 ───────────────────────────────────────────── */
+
+.page-dark.page-dark .text-gray-900,
+.page-dark.page-dark .text-gray-800 {
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark .text-gray-700,
+.page-dark.page-dark .text-slate-700 {
+  color: #cbd5e1;
+}
+
+.page-dark.page-dark .text-gray-600 {
+  color: var(--ds-ink-2);
+}
+
+.page-dark.page-dark .text-gray-500 {
+  color: #94a3b8;
+}
+
+.page-dark.page-dark .text-gray-400,
+.page-dark.page-dark .text-\[\#1e293b\] {
+  color: var(--ds-ink-3);
+}
+
+.page-dark.page-dark .text-gray-300 {
+  color: #566074;
+}
+
+.page-dark.page-dark .hover\:text-gray-600:hover,
+.page-dark.page-dark .hover\:text-gray-700:hover {
+  color: #cbd5e1;
+}
+
+/* ── 文字：强调色 ─────────────────────────────────────────── */
+
+.page-dark.page-dark .text-blue-500,
+.page-dark.page-dark .text-blue-600,
+.page-dark.page-dark .hover\:text-blue-600:hover {
+  color: #93c5fd;
+}
+
+.page-dark.page-dark .text-emerald-500,
+.page-dark.page-dark .text-emerald-600,
+.page-dark.page-dark .hover\:text-emerald-600:hover {
+  color: var(--ds-accent);
+}
+
+.page-dark.page-dark .text-emerald-700 {
+  color: #6ee7b7;
+}
+
+.page-dark.page-dark .text-teal-500,
+.page-dark.page-dark .text-teal-600 {
+  color: #2dd4bf;
+}
+
+.page-dark.page-dark .text-amber-500,
+.page-dark.page-dark .text-amber-600 {
+  color: #fbbf24;
+}
+
+.page-dark.page-dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+.page-dark.page-dark .text-orange-600 {
+  color: #fb923c;
+}
+
+.page-dark.page-dark .text-sky-700 {
+  color: #7dd3fc;
+}
+
+.page-dark.page-dark .hover\:text-red-500:hover {
+  color: #f87171;
+}
+
+/* ── 背景 ─────────────────────────────────────────────────── */
+
+.page-dark.page-dark .bg-\[\#f7f8fa\] {
+  background: var(--ds-canvas);
+}
+
+.page-dark.page-dark .bg-white {
+  background: var(--ds-surface);
+}
+
+.page-dark.page-dark .bg-gray-50,
+.page-dark.page-dark .bg-\[\#f4f5f8\] {
+  background: var(--ds-hover);
+}
+
+.page-dark.page-dark .bg-gray-100 {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+/* 分区标题前的那根竖条：浅色是 #9ca3af，深色底上要提亮，否则看不见 */
+.page-dark.page-dark .bg-gray-400 {
+  background: rgba(255, 255, 255, 0.34);
+}
+
+.page-dark.page-dark .hover\:bg-gray-50:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.page-dark.page-dark .hover\:bg-gray-100:hover,
+.page-dark.page-dark .hover\:bg-\[\#f1f4f9\]:hover {
+  background: var(--ds-hover-strong);
+}
+
+.page-dark.page-dark .focus\:bg-white:focus {
+  background: var(--ds-raise);
+}
+
+/* 彩色淡底：浅色是实心 pastel，深色改成同色系的半透明，保留「这是哪种功能」的语义 */
+.page-dark.page-dark .bg-emerald-50 {
+  background: var(--ds-accent-soft);
+}
+
+.page-dark.page-dark .bg-teal-50 {
+  background: rgba(45, 212, 191, 0.14);
+}
+
+.page-dark.page-dark .bg-blue-50 {
+  background: var(--ds-blue-soft);
+}
+
+.page-dark.page-dark .bg-blue-100,
+.page-dark.page-dark .bg-blue-100\/60 {
+  background: rgba(96, 165, 250, 0.18);
+}
+
+.page-dark.page-dark .bg-amber-50 {
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.page-dark.page-dark .bg-amber-100\/60 {
+  background: rgba(251, 191, 36, 0.18);
+}
+
+.page-dark.page-dark .bg-orange-100 {
+  background: rgba(251, 146, 60, 0.18);
+}
+
+.page-dark.page-dark .bg-\[\#047857\] {
+  background: #059669;
+}
+
+.page-dark.page-dark .hover\:bg-emerald-800:hover {
+  background: #047857;
+}
+
+/* ── 描边 ─────────────────────────────────────────────────── */
+
+.page-dark.page-dark .border-gray-100,
+.page-dark.page-dark .border-\[\#eaecf0\] {
+  border-color: var(--ds-line);
+}
+
+.page-dark.page-dark .border-\[\#f1f3f7\] {
+  border-color: rgba(255, 255, 255, 0.06);
+}
+
+.page-dark.page-dark .border-gray-200,
+.page-dark.page-dark .border-gray-200\/90 {
+  border-color: var(--ds-line-2);
+}
+
+.page-dark.page-dark .border-gray-300 {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.page-dark.page-dark .border-gray-400 {
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.page-dark.page-dark .border-emerald-300 {
+  border-color: rgba(52, 211, 153, 0.42);
+}
+
+.page-dark.page-dark .border-blue-500,
+.page-dark.page-dark .focus\:border-blue-500:focus {
+  border-color: var(--ds-blue);
+}
+
+.page-dark.page-dark .hover\:border-gray-300:hover,
+.page-dark.page-dark .hover\:border-gray-400:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.page-dark.page-dark .hover\:border-blue-300:hover {
+  border-color: rgba(96, 165, 250, 0.5);
+}
+
+/* ── 占位符与阴影 ─────────────────────────────────────────── */
+
+.page-dark.page-dark .placeholder-gray-400::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+/* 浅色的柔和灰影在深色底上等于没画，换成更深的投影，卡片才「浮」得起来 */
+.page-dark.page-dark .shadow-sm,
+.page-dark.page-dark .shadow-xs {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.page-dark.page-dark .shadow-lg {
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+}
+
+/* ── 栏目页补充：壳层里另一批常用原子类 ───────────────────── */
+
+.page-dark.page-dark .ring-blue-50 {
+  --un-ring-color: rgba(96, 165, 250, 0.35);
+}
+
+/* ── 栏目页补充：其余栏目页用到的原子类 ───────────────────── */
+
+.page-dark.page-dark .bg-\[\#f8fafc\] {
+  background: var(--ds-canvas);
+}
+
+.page-dark.page-dark .bg-\[\#fcfdfe\] {
+  background: var(--ds-canvas);
+}
+
+.page-dark.page-dark .text-sky-600 {
+  color: #7dd3fc;
+}
+
+.page-dark.page-dark .text-\[\#00b96b\] {
+  color: #3ddc97;
+}
+
+.page-dark.page-dark .border-emerald-100 {
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+.page-dark.page-dark .border-blue-100 {
+  border-color: rgba(96, 165, 250, 0.32);
+}
+
+.page-dark.page-dark .border-blue-200 {
+  border-color: rgba(96, 165, 250, 0.42);
+}
+
+.page-dark.page-dark .border-blue-50\/60 {
+  border-color: rgba(96, 165, 250, 0.24);
+}
+
+.page-dark.page-dark .hover\:border-emerald-300:hover {
+  border-color: rgba(52, 211, 153, 0.55);
+}
+
+.page-dark.page-dark .hover\:bg-emerald-100:hover {
+  background: rgba(52, 211, 153, 0.2);
+}
+
+.page-dark.page-dark .hover\:border-\[\#00b96b\]:hover {
+  border-color: rgba(61, 220, 151, 0.6);
+}
+
+.page-dark.page-dark .hover\:text-\[\#00b96b\]:hover {
+  color: #3ddc97;
+}
+
+.page-dark.page-dark .hover\:text-amber-400:hover {
+  color: #fcd34d;
+}
+
+.page-dark.page-dark .focus\:border-emerald-500:focus {
+  border-color: rgba(52, 211, 153, 0.65);
+}
+
+/* ── 页面主色（绿）的实心块：浅色 #00b96b 在深色底上偏闷，提一档 ── */
+
+.page-dark.page-dark .bg-\[\#e0f2fe\]\/60 {
+  background: rgba(96, 165, 250, 0.12);
+}
+
+.page-dark.page-dark .bg-\[\#00b96b\] {
+  background: #10b981;
+}
+
+.page-dark.page-dark .hover\:bg-emerald-600:hover {
+  background: #059669;
+}

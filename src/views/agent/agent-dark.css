@@ -1,0 +1,169 @@
+/*
+ * 超级智能体栏目（/super-agent）深色主题
+ * ======================================
+ *
+ * 公共原子类覆盖在 assets/css/page-dark.css；这里只处理两类东西：
+ *   1. 本页 scoped 样式里写死的颜色（骨架、历史记录抽屉、标题区入口…）；
+ *   2. 子组件（AgentCard / AgentToolbar / AgentEntryCard）scoped 样式里的颜色。
+ *
+ * 前缀用 \`.page-dark.page-dark.agent-page\`（0,4,0）：子组件 scoped 规则编译后是
+ * \`.card[data-v-x]\`（0,2,0）、父级 :deep() 是（0,3,0），多带一个类才稳定压过它们，
+ * 不依赖样式注入顺序。
+ */
+
+/* 整页底色：浅色那层淡青渐变在深色下没有意义，换成一束很淡的品牌绿光 */
+.page-dark.page-dark.agent-page .agent-content {
+  background:
+    radial-gradient(1200px 360px at 50% -80px, rgba(0, 185, 107, 0.14), transparent 70%),
+    var(--ds-canvas);
+}
+
+/* 卡片悬停：父级用 :deep() 把浅色阴影写死了，深色要提亮描边 + 加深投影 */
+.page-dark.page-dark.agent-page .card-hover:hover {
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* ============ 首次加载骨架 ============ */
+
+.page-dark.page-dark.agent-page .agent-skeleton {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+}
+
+.page-dark.page-dark.agent-page .agent-skeleton__avatar,
+.page-dark.page-dark.agent-page .agent-skeleton__title,
+.page-dark.page-dark.agent-page .agent-skeleton__meta,
+.page-dark.page-dark.agent-page .agent-skeleton__line,
+.page-dark.page-dark.agent-page .agent-skeleton__tag {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.09) 37%,
+    rgba(255, 255, 255, 0.05) 63%
+  );
+  background-size: 400% 100%;
+}
+
+/* ============ 标题区右上角「历史记录」入口 ============ */
+
+.page-dark.page-dark.agent-page .hero-history {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ds-ink-2);
+}
+
+.page-dark.page-dark.agent-page .hero-history:hover {
+  border-color: rgba(61, 220, 151, 0.6);
+  color: #3ddc97;
+}
+
+/* ============ 历史记录抽屉 ============ */
+
+.page-dark.page-dark .history-mask {
+  background: rgba(2, 5, 10, 0.62);
+}
+
+.page-dark.page-dark .history-panel {
+  border-left: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.5);
+}
+
+.page-dark.page-dark .history-head {
+  border-bottom-color: var(--ds-line);
+}
+
+.page-dark.page-dark .history-head strong {
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark .history-head p {
+  color: var(--ds-ink-3);
+}
+
+.page-dark.page-dark .history-close {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ds-ink-2);
+}
+
+.page-dark.page-dark .history-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark .history-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.page-dark.page-dark .history-item strong {
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark .history-item span,
+.page-dark.page-dark .history-empty {
+  color: var(--ds-ink-3);
+}
+
+/* ============ 工具条 Tab（绿字 + 下划线是选中态） ============ */
+
+.page-dark.page-dark.agent-page .agent-tabs__btn {
+  color: var(--ds-ink-2);
+}
+
+.page-dark.page-dark.agent-page .agent-tabs__btn:hover:not(.active) {
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark.agent-page .agent-tabs__btn.active {
+  color: #3ddc97;
+}
+
+.page-dark.page-dark.agent-page .agent-tabs__indicator {
+  background: linear-gradient(90deg, rgba(61, 220, 151, 0.25), #3ddc97 42%, #86efac);
+  box-shadow: 0 0 8px rgba(61, 220, 151, 0.4);
+}
+
+/* ============ AgentCard ============ */
+
+.page-dark.page-dark.agent-page .agent-card__open:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.page-dark.page-dark.agent-page .education-agent-card {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.page-dark.page-dark.agent-page .education-agent-card:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.page-dark.page-dark.agent-page .education-agent-card__visual {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.page-dark.page-dark.agent-page .education-agent-card__category {
+  background: rgba(96, 165, 250, 0.16);
+  color: #93c5fd;
+}
+
+.page-dark.page-dark.agent-page .education-agent-card__body h3 {
+  color: var(--ds-ink);
+}
+
+.page-dark.page-dark.agent-page .education-agent-card__body p {
+  color: var(--ds-ink-3);
+}
+
+/* ============ AgentEntryCard（提示词示意） ============ */
+
+.page-dark.page-dark.agent-page .agent-prompt-preview {
+  color: var(--ds-ink-2);
+}
+
+.page-dark.page-dark.agent-page .agent-prompt-caret {
+  background: #3ddc97;
+}

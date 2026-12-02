@@ -1,0 +1,474 @@
+/*
+ * 「图片生成」页深色主题（极夜）
+ * ==============================
+ *
+ * 本页的样式全部集中在 image-generation.css（设计稿原样搬运、非 scoped），
+ * 所以这里不去改那份文件，而是按同样的选择器写一层深色覆盖：
+ * 页面根节点在深色时多挂 \`smart-image-page--dark\`，本文件所有规则都以它为前提。
+ *
+ * 前缀写成 \`.smart-image-page.smart-image-page--dark\`（0,2,0 / 后代 0,3,0）：
+ * 原文件里的规则是 \`.smart-image-page .cls\`（0,2,0），只写 \`.smart-image-page--dark .cls\`
+ * 会与它同权重、胜负取决于样式注入顺序；多挂一个类才稳定压过。
+ *
+ * 画布 / 正文 / 描边这类基础色与栏目页公共层（assets/css/page-dark.css）取同一套 token，
+ * 顶栏、侧栏、卡片是同一块黑，不会出现「页面深了、栏还是浅灰」的断层。
+ */
+
+/* ── 画布与方格纸背景 ─────────────────────────────────────── */
+
+/* 浅色那层的方格是黑线（rgba(0,0,0,.035)），深色底上等于没有，换成白线 */
+.smart-image-page.smart-image-page--dark::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+/* ── 顶部标题栏 ───────────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .header {
+  background: transparent;
+  border-bottom-color: var(--ds-line);
+}
+
+.smart-image-page.smart-image-page--dark .page-title {
+  color: #3ddc97;
+}
+
+.smart-image-page.smart-image-page--dark .avatar-sm {
+  border-color: var(--ds-line-2);
+  background: linear-gradient(145deg, rgba(96, 165, 250, 0.35), rgba(45, 212, 191, 0.35));
+}
+
+.smart-image-page.smart-image-page--dark .badge-points {
+  border-color: rgba(217, 70, 239, 0.34);
+  background: rgba(217, 70, 239, 0.16);
+  color: #f0abfc;
+}
+
+.smart-image-page.smart-image-page--dark .badge-member {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .badge-member .tag {
+  background: rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+}
+
+/* 视图切换（开始创作 / 我的作品） */
+.smart-image-page.smart-image-page--dark .view-switch {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.smart-image-page.smart-image-page--dark .view-switch__item {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .view-switch__item:hover {
+  color: #3ddc97;
+}
+
+.smart-image-page.smart-image-page--dark .view-switch__item:disabled {
+  color: #4a5265;
+}
+
+.smart-image-page.smart-image-page--dark .view-switch__item.is-active {
+  background: var(--ds-raise);
+  color: #6ee7b7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+
+.smart-image-page.smart-image-page--dark .view-switch__count {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+/* ── 次级按钮 / 筛选条 ────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .btn-action-pill,
+.smart-image-page.smart-image-page--dark .btn-dropdown-filter,
+.smart-image-page.smart-image-page--dark .gallery-more__button {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ds-ink-2);
+  box-shadow: none;
+}
+
+.smart-image-page.smart-image-page--dark .btn-action-pill:hover,
+.smart-image-page.smart-image-page--dark .btn-dropdown-filter:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.smart-image-page.smart-image-page--dark .btn-action-pill.active {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .gallery-more__button:hover:not(:disabled) {
+  border-color: rgba(96, 165, 250, 0.5);
+  color: #93c5fd;
+}
+
+.smart-image-page.smart-image-page--dark .btn-batch-action,
+.smart-image-page.smart-image-page--dark .model-tag,
+.smart-image-page.smart-image-page--dark .link-sample,
+.smart-image-page.smart-image-page--dark .prompt-content {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .btn-batch-btn {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: rgba(255, 255, 255, 0.05);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .link-sample:hover {
+  color: var(--ds-ink);
+}
+
+/* ── 作品卡 ───────────────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .work-card {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+.smart-image-page.smart-image-page--dark .card-preview {
+  background: #0e1219;
+}
+
+.smart-image-page.smart-image-page--dark .card-preview-placeholder,
+.smart-image-page.smart-image-page--dark .card-preview-placeholder--pending {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ds-ink-3);
+}
+
+.smart-image-page.smart-image-page--dark .timeline-title {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .status-text {
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .tag-completed {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .prompt-text-box {
+  border-color: var(--ds-line);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.smart-image-page.smart-image-page--dark .btn-copy {
+  color: var(--ds-ink-3);
+}
+
+.smart-image-page.smart-image-page--dark .btn-copy:hover {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .btn-icon-act {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .btn-icon-act:hover {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .card-footer-info {
+  border-top-color: var(--ds-line);
+  color: var(--ds-ink-3);
+}
+
+/* 悬停大图预览浮层（深色卡，浅色页上本来就是深底，深色页里稍微提亮一档） */
+.smart-image-page.smart-image-page--dark .work-hover-float__card {
+  background: #1b2130;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* ── 底部输入坞（页面主视觉，浅色是「白卡 + 翠绿描边」） ──── */
+
+.smart-image-page.smart-image-page--dark .bottom-dock {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: var(--ds-surface);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.smart-image-page.smart-image-page--dark .dock-footer {
+  border-top-color: var(--ds-line);
+}
+
+.smart-image-page.smart-image-page--dark .prompt-textarea {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .prompt-textarea::placeholder {
+  color: rgba(255, 255, 255, 0.32);
+}
+
+.smart-image-page.smart-image-page--dark .char-count {
+  color: var(--ds-ink-3);
+}
+
+.smart-image-page.smart-image-page--dark .param-btn {
+  border-color: var(--ds-line);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .param-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 上传框：浅色是浅绿虚线，深色改成低饱和半透明绿，别做成一块发光的方块 */
+.smart-image-page.smart-image-page--dark .upload-box {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.08);
+}
+
+.smart-image-page.smart-image-page--dark .upload-box:hover {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.smart-image-page.smart-image-page--dark .upload-box.is-disabled,
+.smart-image-page.smart-image-page--dark .upload-box:disabled {
+  border-color: var(--ds-line);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.smart-image-page.smart-image-page--dark .upload-box-icon,
+.smart-image-page.smart-image-page--dark .upload-box-text {
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .upload-box-sub {
+  color: rgba(110, 231, 183, 0.7);
+}
+
+.smart-image-page.smart-image-page--dark .continuous-reference-toggle.active {
+  border-color: rgba(52, 211, 153, 0.35);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.smart-image-page.smart-image-page--dark .reference-item {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.smart-image-page.smart-image-page--dark .reference-item__remove {
+  border-color: var(--ds-surface);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.smart-image-page.smart-image-page--dark .points-bubble {
+  border-color: var(--ds-surface);
+}
+
+/* ── 参数下拉面板 ─────────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .param-menu {
+  border-color: var(--ds-line-2);
+  background: #171d2b;
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.smart-image-page.smart-image-page--dark .param-menu-item {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .param-menu-item:hover {
+  background: rgba(16, 185, 129, 0.14);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .param-menu-item.active {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .param-menu-item small {
+  color: var(--ds-ink-3);
+}
+
+.smart-image-page.smart-image-page--dark .param-menu__group-label {
+  border-bottom-color: var(--ds-line);
+  color: var(--ds-ink-3);
+}
+
+/* ── 效果说明气泡 ─────────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .effect-tip {
+  border-color: rgba(52, 211, 153, 0.4);
+  background: var(--ds-surface);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.45),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.smart-image-page.smart-image-page--dark .effect-tip__label {
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .effect-tip__chip {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+
+.smart-image-page.smart-image-page--dark .effect-tip__close {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+.smart-image-page.smart-image-page--dark .effect-tip__close:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+}
+
+/* ── 效果模板卡（空态下的主内容） ─────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .effect-chip {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .effect-chip:hover {
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .effect-card {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card:hover {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card__head h3 {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card__tags span {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.smart-image-page.smart-image-page--dark .effect-card__desc,
+.smart-image-page.smart-image-page--dark .effect-card__steps {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card__steps-label {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card__steps i {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+/* ── 最近作品 / 空态标题 ──────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .recent-works__heading {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .recent-works__heading small,
+.smart-image-page.smart-image-page--dark .res-item small {
+  color: var(--ds-ink-3);
+}
+
+.smart-image-page.smart-image-page--dark .recent-work {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.smart-image-page.smart-image-page--dark .recent-works__notice {
+  color: #fbbf24;
+}
+
+.smart-image-page.smart-image-page--dark .ig-hero__title {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .ig-hero__desc {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .ig-hero__pill {
+  border-color: var(--ds-line-2);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .ig-hero__pill i {
+  color: #34d399;
+}
+
+/* ── 生成中的进度条 ───────────────────────────────────────── */
+
+.smart-image-page.smart-image-page--dark .gen-progress-banner {
+  border-color: rgba(45, 212, 191, 0.3);
+  background: rgba(13, 148, 136, 0.12);
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.smart-image-page.smart-image-page--dark .gen-progress-banner__title {
+  color: var(--ds-ink);
+}
+
+.smart-image-page.smart-image-page--dark .gen-progress-banner__subtitle {
+  color: var(--ds-ink-2);
+}
+
+.smart-image-page.smart-image-page--dark .gen-progress-banner__bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.smart-image-page.smart-image-page--dark .status-text--pending {
+  color: #2dd4bf;
+}
+
+.smart-image-page.smart-image-page--dark .pending-dots i {
+  background: #2dd4bf;
+}
+
+/* 选中态必须显式补回来：本文件对 .effect-chip / .effect-card 的基础覆盖与原文件的
+ * .is-active / .is-selected 同为 (0,3,0)，靠注入顺序取胜 —— 那等于把选中态抹平了。 */
+.smart-image-page.smart-image-page--dark .effect-chip.is-active {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.smart-image-page.smart-image-page--dark .effect-card.is-selected {
+  border-color: #10b981;
+  box-shadow:
+    0 0 0 2px rgba(16, 185, 129, 0.22),
+    0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* 标题栏右侧「图片保留 7 天」提示（上游 799a19e 新增，浅色 #64748b） */
+.smart-image-page.smart-image-page--dark .retention-hint {
+  color: var(--ds-ink-3);
+}

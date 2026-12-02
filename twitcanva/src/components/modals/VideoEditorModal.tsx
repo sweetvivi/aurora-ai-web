@@ -1,0 +1,429 @@
+/**
+ * VideoEditorModal.tsx
+ * 
+ * Full-screen video editor modal with timeline trimming controls.
+ * Allows users to set trim start/end points and export to library.
+ */
+
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import {
+    X, Play, Pause, Download, SkipBack, SkipForward, Loader2, FolderDown, AlertCircle
+} from 'lucide-react';
+
+// ============================================================================
+// TYPES
+// ============================================================================
+
+interface VideoEditorModalProps {
+    isOpen: boolean;
+    nodeId: string | null;
+    videoUrl?: string;
+    initialTrimStart?: number;
+    initialTrimEnd?: number;
+    onClose: () => void;
+    onExport: (nodeId: string, trimStart: number, trimEnd: number, videoUrl: string) => void | Promise<void>;
+    /** 下载裁剪后的视频到本地；缺省时退回直接下载当前视频地址。 */
+    onDownload?: (nodeId: string, trimStart: number, trimEnd: number, videoUrl: string) => void | Promise<void>;
+}
+
+// ============================================================================
+// HELPER: Format time as MM:SS.ms
+// ============================================================================
+
+const formatTime = (seconds: number): string => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+};
+
+// ============================================================================
+// COMPONENT
+// ============================================================================
+
+export const VideoEditorModal: React.FC<VideoEditorModalProps> = ({
+    isOpen,
+    nodeId,
+    videoUrl,
+    initialTrimStart = 0,
+    initialTrimEnd,
+    onClose,
+    onExport,
+    onDownload
+}) => {
+    // --- State ---
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const timelineRef = useRef<HTMLDivElement>(null);
+    const [isPlaying, setIsPlaying] = useState(false);
+    const [duration, setDuration] = useState(0);
+    const [currentTime, setCurrentTime] = useState(0);
+    const [trimStart, setTrimStart] = useState(initialTrimStart);
+    const [trimEnd, setTrimEnd] = useState(initialTrimEnd ?? 0);
+    const [isDragging, setIsDragging] = useState<'start' | 'end' | 'playhead' | null>(null);
+    /** 导出 / 下载进行中的动作，用于禁用按钮并显示进度文案。 */
+    const [pendingAction, setPendingAction] = useState<'export' | 'download' | null>(null);
+    /** 最近的失败原因；成功时清空。按钮「没反应」的问题是这里没有反馈造成的。 */
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    // --- Effects ---
+
+    // Reset state when modal opens with new video
+    useEffect(() => {
+        if (isOpen && videoUrl) {
+            setTrimStart(initialTrimStart);
+            setCurrentTime(initialTrimStart);
+            setIsPlaying(false);
+            setDuration(0); // Reset duration to trigger re-detection
+            setPendingAction(null);
+            setErrorMessage(null);
+        }
+    }, [isOpen, videoUrl, initialTrimStart]);
+
+    // Load video duration - simplified effect
+    useEffect(() => {
+        const video = videoRef.current;
+        if (!video || !isOpen || !videoUrl) return;
+
+        const handleLoadedMetadata = () => {
+            const dur = video.duration;
+            console.log('[VideoEditor] Video metadata loaded, duration:', dur);
+            if (dur && dur > 0 && !isNaN(dur)) {
+                setDuration(dur);
+                setTrimEnd(prev => prev === 0 ? dur : prev);
+            }
+        };
+
+        const handleTimeUpdate = () => {
+            const time = video.currentTime;
+            setCurrentTime(time);
+            // Loop within trim range (only if trimEnd is set)
+            if (trimEnd > 0 && time >= trimEnd) {
+                video.currentTime = trimStart;
+                video.pause();
+                setIsPlaying(false);
+            }
+        };
+
+        // If video is already loaded, immediately get duration
+        if (video.readyState >= 1 && video.duration > 0) {
+            handleLoadedMetadata();
+        }
+
+        video.addEventListener('loadedmetadata', handleLoadedMetadata);
+        video.addEventListener('timeupdate', handleTimeUpdate);
+
+        return () => {
+            video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+            video.removeEventListener('timeupdate', handleTimeUpdate);
+        };
+    }, [isOpen, videoUrl, trimStart, trimEnd]);
+
+
+    // --- Handlers ---
+
+    const togglePlayPause = useCallback(() => {
+        const video = videoRef.current;
+        if (!video) return;
+
+        if (isPlaying) {
+            video.pause();
+        } else {
+            // Start from trim start if at the end
+            if (video.currentTime >= trimEnd || video.currentTime < trimStart) {
+                video.currentTime = trimStart;
+            }
+            video.play();
+        }
+        setIsPlaying(!isPlaying);
+    }, [isPlaying, trimStart, trimEnd]);
+
+    const handleTimelineMouseDown = useCallback((e: React.MouseEvent, type: 'start' | 'end' | 'playhead') => {
+        e.preventDefault();
+        setIsDragging(type);
+    }, []);
+
+    const handleTimelineMouseMove = useCallback((e: React.MouseEvent) => {
+        if (!isDragging || !timelineRef.current || !videoRef.current) return;
+
+        const rect = timelineRef.current.getBoundingClientRect();
+        const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+        const time = (x / rect.width) * duration;
+
+        if (isDragging === 'start') {
+            const newStart = Math.max(0, Math.min(time, trimEnd - 0.1));
+            setTrimStart(newStart);
+            videoRef.current.currentTime = newStart;
+            setCurrentTime(newStart);
+        } else if (isDragging === 'end') {
+            const newEnd = Math.max(trimStart + 0.1, Math.min(time, duration));
+            setTrimEnd(newEnd);
+        } else if (isDragging === 'playhead') {
+            const newTime = Math.max(trimStart, Math.min(time, trimEnd));
+            videoRef.current.currentTime = newTime;
+            setCurrentTime(newTime);
+        }
+    }, [isDragging, duration, trimStart, trimEnd]);
+
+    const handleTimelineMouseUp = useCallback(() => {
+        setIsDragging(null);
+    }, []);
+
+    /**
+     * 统一的导出 / 下载执行器：包住进行中状态与错误提示。
+     * 之前 onExport 是「发了就不管」，后端裁剪失败（例如机器上没有 ffmpeg）时
+     * 弹窗毫无变化，用户只会觉得按钮坏了。
+     */
+    const runAction = useCallback(async (
+        action: 'export' | 'download',
+        runner: () => void | Promise<void>
+    ) => {
+        if (!nodeId || !videoUrl || pendingAction) return;
+        // duration 为 0 表示元数据还没就绪（trimEnd 此时也是 0），这不代表用户选了空区间，
+        // 直接放行交给后端判断，避免刚打开弹窗就点按钮时误报「结束时间必须晚于起始时间」。
+        if (duration > 0 && trimEnd <= trimStart) {
+            setErrorMessage('结束时间必须晚于起始时间');
+            return;
+        }
+        setPendingAction(action);
+        setErrorMessage(null);
+        try {
+            await runner();
+        } catch (error: any) {
+            console.error(`[VideoEditor] ${action} failed:`, error);
+            setErrorMessage(
+                error?.message
+                || (action === 'export' ? '导出到素材库失败' : '下载视频失败')
+            );
+        } finally {
+            setPendingAction(null);
+        }
+    }, [nodeId, videoUrl, trimStart, trimEnd, pendingAction, duration]);
+
+    const handleExportClick = useCallback(() => {
+        runAction('export', () => onExport(nodeId!, trimStart, trimEnd, videoUrl!));
+    }, [runAction, onExport, nodeId, trimStart, trimEnd, videoUrl]);
+
+    const handleDownloadClick = useCallback(() => {
+        if (!onDownload) {
+            setErrorMessage('下载功能未配置');
+            return;
+        }
+        runAction('download', () => onDownload(nodeId!, trimStart, trimEnd, videoUrl!));
+    }, [runAction, onDownload, nodeId, trimStart, trimEnd, videoUrl]);
+
+    const jumpToStart = useCallback(() => {
+        if (videoRef.current) {
+            videoRef.current.currentTime = trimStart;
+            setCurrentTime(trimStart);
+        }
+    }, [trimStart]);
+
+    const jumpToEnd = useCallback(() => {
+        if (videoRef.current) {
+            videoRef.current.currentTime = trimEnd - 0.1;
+            setCurrentTime(trimEnd - 0.1);
+        }
+    }, [trimEnd]);
+
+    // --- Render ---
+
+    if (!isOpen) return null;
+
+    const startPercent = duration > 0 ? (trimStart / duration) * 100 : 0;
+    const endPercent = duration > 0 ? (trimEnd / duration) * 100 : 100;
+    const playheadPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
+    const trimDuration = trimEnd - trimStart;
+
+    return (
+        <div
+            className="fixed inset-0 z-[9999] bg-black/90 flex flex-col"
+            onMouseMove={handleTimelineMouseMove}
+            onMouseUp={handleTimelineMouseUp}
+            onMouseLeave={handleTimelineMouseUp}
+        >
+            {/* Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-800">
+                <h2 className="text-lg font-semibold text-white">视频编辑器</h2>
+                <button
+                    onClick={onClose}
+                    className="p-2 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                >
+                    <X size={20} />
+                </button>
+            </div>
+
+            {/* Main Content - scrollable to ensure timeline is visible */}
+            <div className="flex-1 flex flex-col items-center p-8 gap-6 overflow-y-auto min-h-0">
+                {/* Video Preview - limit height to ensure timeline fits */}
+                {videoUrl ? (
+                    <div className="relative w-full max-w-4xl flex-shrink-0">
+                        <video
+                            ref={videoRef}
+                            src={videoUrl}
+                            className="w-full max-h-[50vh] object-contain rounded-xl shadow-2xl mx-auto"
+                            onClick={togglePlayPause}
+                        />
+                        {/* Play/Pause Overlay */}
+                        <div
+                            className="absolute inset-0 flex items-center justify-center cursor-pointer"
+                            onClick={togglePlayPause}
+                        >
+                            {!isPlaying && (
+                                <div className="w-20 h-20 rounded-full bg-black/50 flex items-center justify-center">
+                                    <Play className="w-10 h-10 text-white ml-1" />
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                ) : (
+                    <div className="text-neutral-500 text-center">
+                        <p>未连接视频</p>
+                        <p className="text-sm mt-2">连接一个视频节点以进行编辑</p>
+                    </div>
+                )}
+
+                {/* Timeline Controls - show even while loading */}
+                {videoUrl && (
+                    <div className="w-full max-w-4xl space-y-4 flex-shrink-0">
+                        {/* Playback Controls */}
+                        <div className="flex items-center justify-center gap-4">
+                            <button
+                                onClick={jumpToStart}
+                                className="p-2 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                            >
+                                <SkipBack size={20} />
+                            </button>
+                            <button
+                                onClick={togglePlayPause}
+                                className="p-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                            >
+                                {isPlaying ? <Pause size={24} /> : <Play size={24} className="ml-0.5" />}
+                            </button>
+                            <button
+                                onClick={jumpToEnd}
+                                className="p-2 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-white transition-colors"
+                            >
+                                <SkipForward size={20} />
+                            </button>
+                        </div>
+
+                        {/* Timeline */}
+                        <div
+                            ref={timelineRef}
+                            className="relative h-16 bg-neutral-900 rounded-lg cursor-pointer select-none"
+                            onMouseDown={(e) => handleTimelineMouseDown(e, 'playhead')}
+                        >
+                            {/* Full Duration Bar */}
+                            <div className="absolute inset-y-0 left-0 right-0 bg-neutral-800 rounded-lg" />
+
+                            {/* Selected Range */}
+                            <div
+                                className="absolute inset-y-0 bg-blue-600/30 border-y-2 border-blue-500"
+                                style={{
+                                    left: `${startPercent}%`,
+                                    right: `${100 - endPercent}%`
+                                }}
+                            />
+
+                            {/* Start Handle */}
+                            <div
+                                className="absolute top-0 bottom-0 w-3 bg-green-500 cursor-ew-resize flex items-center justify-center rounded-l-lg hover:bg-green-400 transition-colors"
+                                style={{ left: `calc(${startPercent}% - 6px)` }}
+                                onMouseDown={(e) => { e.stopPropagation(); handleTimelineMouseDown(e, 'start'); }}
+                            >
+                                <div className="w-0.5 h-8 bg-green-300 rounded" />
+                            </div>
+
+                            {/* End Handle */}
+                            <div
+                                className="absolute top-0 bottom-0 w-3 bg-red-500 cursor-ew-resize flex items-center justify-center rounded-r-lg hover:bg-red-400 transition-colors"
+                                style={{ left: `calc(${endPercent}% - 6px)` }}
+                                onMouseDown={(e) => { e.stopPropagation(); handleTimelineMouseDown(e, 'end'); }}
+                            >
+                                <div className="w-0.5 h-8 bg-red-300 rounded" />
+                            </div>
+
+                            {/* Playhead */}
+                            <div
+                                className="absolute top-0 bottom-0 w-0.5 bg-white shadow-lg"
+                                style={{ left: `${playheadPercent}%` }}
+                            >
+                                <div className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-full" />
+                            </div>
+                        </div>
+
+                        {/* Time Display */}
+                        <div className="flex justify-between text-sm text-neutral-400">
+                            <span className="text-green-400">起始：{formatTime(trimStart)}</span>
+                            <span className="text-white">当前：{formatTime(currentTime)}</span>
+                            <span className="text-red-400">结束：{formatTime(trimEnd)}</span>
+                        </div>
+
+                        {/* Trim Duration */}
+                        <div className="text-center text-neutral-500 text-sm">
+                            已选时长：<span className="text-blue-400 font-medium">{formatTime(trimDuration)}</span>
+                        </div>
+                    </div>
+                )}
+            </div>
+
+            {/* Footer */}
+            <div className="border-t border-neutral-800">
+                {/* 失败反馈：裁剪依赖后端 ffmpeg，缺依赖时这里要能看见原因 */}
+                {errorMessage && (
+                    <div className="flex items-start gap-2 px-6 pt-3 text-sm text-red-400">
+                        <AlertCircle size={16} className="mt-0.5 flex-shrink-0" />
+                        <span className="break-words">{errorMessage}</span>
+                    </div>
+                )}
+                <div className="flex items-center justify-end gap-4 px-6 py-4">
+                    <button
+                        onClick={onClose}
+                        disabled={pendingAction !== null}
+                        className="px-4 py-2 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        取消
+                    </button>
+
+                    {/* 导出到素材库：裁剪结果落到素材库并回写节点 */}
+                    <button
+                        onClick={handleExportClick}
+                        disabled={!videoUrl || pendingAction !== null}
+                        className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        {pendingAction === 'export' ? (
+                            <>
+                                <Loader2 size={18} className="animate-spin" />
+                                导出中…
+                            </>
+                        ) : (
+                            <>
+                                <Download size={18} />
+                                导出到素材库
+                            </>
+                        )}
+                    </button>
+
+                    {/* 下载到本地：同样的裁剪结果，直接存到浏览器下载目录 */}
+                    <button
+                        onClick={handleDownloadClick}
+                        disabled={!videoUrl || pendingAction !== null}
+                        className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-medium flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                    >
+                        {pendingAction === 'download' ? (
+                            <>
+                                <Loader2 size={18} className="animate-spin" />
+                                下载中…
+                            </>
+                        ) : (
+                            <>
+                                <FolderDown size={18} />
+                                下载到本地
+                            </>
+                        )}
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+};

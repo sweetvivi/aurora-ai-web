@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#0e141e"/>
+  <text x="48" y="64" fill="#aab4c2" font-size="18" font-family="Arial, Microsoft YaHei, sans-serif">þG</text>
+  <text x="360" y="64" fill="#00ed65" font-size="18" font-family="Arial, Microsoft YaHei, sans-serif">3D !‹</text>
+  <rect x="48" y="90" width="240" height="210" rx="8" fill="#1a2433"/>
+  <circle cx="168" cy="170" r="36" fill="#d7efe4"/>
+  <path d="M120 270c10-48 24-70 48-70s38 22 48 70" fill="#31475f"/>
+  <path d="M352 120l70 40v80l-70 40-70-40v-80z" fill="none" stroke="#00ed65" stroke-width="6"/>
+  <path d="M352 200l70-40M352 200l-70-40M352 200v80" fill="none" stroke="#00ed65" stroke-width="4"/>
+</svg>

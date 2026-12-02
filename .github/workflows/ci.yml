@@ -1,0 +1,61 @@
+name: Frontend CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm type-check
+
+      - name: Chat module boundary
+        run: pnpm check:chat-boundary
+
+      - name: Unit tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build-only
+
+      # 产物只在手动触发（workflow_dispatch）时上传。
+      # 每次 push 都整体上传 dist（约 38MB / 664 个文件）会在几天内打满 Actions 存储配额，
+      # 2026-11-06 就因此连续 5 次 CI 全红（Failed to CreateArtifact: Artifact storage quota has been hit）。
+      # 日常 push 只需要验证结果，产物没有下游消费方；确需下载时手动跑一次即可。
+      - name: Upload frontend artifact
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: dist
+          if-no-files-found: error
+          retention-days: 3

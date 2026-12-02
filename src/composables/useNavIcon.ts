@@ -1,0 +1,55 @@
+import {
+  AudioLines,
+  BookOpen,
+  Bot,
+  Box,
+  Clapperboard,
+  FileSearch,
+  Gift,
+  GraduationCap,
+  Headphones,
+  Home,
+  Image,
+  Mic,
+  Music,
+  Paintbrush,
+  Palette,
+  Search,
+  ShoppingBag,
+  SlidersHorizontal,
+  Sparkles,
+  MessageSquare,
+  TrendingUp,
+  Wand2,
+  type LucideIcon,
+} from 'lucide-vue-next'
+
+/** 按前台 navSections 的 key 映射 Lucide 图标（不改路由/菜单数据） */
+const iconMap: Record<string, LucideIcon> = {
+  home: Home,
+  astra: Sparkles,
+  chat: MessageSquare,
+  draw: Palette,
+  agent: Bot,
+  retouch: Wand2,
+  imggen: Image,
+  stock: TrendingUp,
+  voice: Mic,
+  canvas: Paintbrush,
+  image: SlidersHorizontal,
+  shop: ShoppingBag,
+  edu: GraduationCap,
+  free: Gift,
+  '3d': Box,
+  video: Clapperboard,
+  sound: Music,
+  search: Search,
+  paper: BookOpen,
+  audio: Headphones,
+  aisound: AudioLines,
+  doc: FileSearch,
+}
+
+export function resolveNavIcon(key: string): LucideIcon {
+  return iconMap[key] ?? Sparkles
+}

@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /login
+Disallow: /canvas
+Disallow: /user-center
+Disallow: /free-tools/
+Disallow: /twitcanva/

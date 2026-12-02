@@ -1,0 +1,10 @@
+allowBuilds:
+  '@parcel/watcher': set this to true or false
+  canvas: set this to true or false
+  core-js: set this to true or false
+  highlight.js: set this to true or false
+  nodejieba: set this to true or false
+  nodemon: set this to true or false
+  nuxt: set this to true or false
+  pre-commit: set this to true or false
+  spawn-sync: set this to true or false
